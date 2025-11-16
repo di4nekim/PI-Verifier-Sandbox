@@ -11,14 +11,6 @@ This project implements a long-horizon grading task where an RL agent learns to:
 - Calculate late penalties from deadlines
 - Generate feedback and summary reports
 
-**Key Features:**
-
-- 🔄 Sandbox abstraction supporting Prime Cloud and local Docker
-- 📊 Multi-step grading workflow with 6 tools
-- ✅ Comprehensive verifiers for accuracy and policy compliance
-- 🎯 Reward shaping for correct grading behavior
-- 📈 Full trace logging for reproducibility
-
 ## Project Structure
 
 ```
@@ -56,8 +48,8 @@ This project implements a long-horizon grading task where an RL agent learns to:
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-repo-url>
-cd PI-Grading
+git clone https://github.com/andyren12/PI-Verifiers_Grading
+cd PI-Verifiers-Grading
 ```
 
 ### 2. Install Dependencies
@@ -106,28 +98,11 @@ source .venv/bin/activate
   ```
 - Purchase tokens for inference and sandbox usage
 
-### 4. Configure Sandbox Provider
-
-**Option A: Use Environment Variable (Recommended)**
-
-```bash
-# Use local Docker (default, free)
-export SANDBOX_PROVIDER=local
-
-# OR use Prime Intellect Cloud (scalable, paid)
-export SANDBOX_PROVIDER=prime
-```
-
-**Option B: Create .env File**
-
-```bash
-cp .env.local.example .env
-# Edit .env and set SANDBOX_PROVIDER=local or SANDBOX_PROVIDER=prime
-```
-
 ## Running Evaluations
 
 ### Quick Evaluation (1 task, 2 rollouts)
+
+- We only have 1 task in this example but you can increase the number of rollouts for extended evaluation.
 
 ```bash
 # With local Docker sandbox
@@ -153,26 +128,12 @@ prime inference models
 **Cost-effective options:**
 
 - `openai/gpt-4o-mini` ($0.15/$0.6 per 1M tokens)
-- `google/gemini-2.5-flash-002` ($0.1/$0.4 per 1M tokens)
 - `deepseek/deepseek-chat` ($0.5/$1.5 per 1M tokens)
 
 **More powerful options:**
 
 - `anthropic/claude-3.5-sonnet-20241022` ($3/$15 per 1M tokens)
 - `openai/gpt-5-chat` ($1.25/$10 per 1M tokens)
-
-### Extended Evaluation
-
-```bash
-# More rollouts for better statistics
-prime env eval grading_env -m openai/gpt-4o-mini -n 1 -r 10
-
-# Using different model
-prime env eval grading_env -m anthropic/claude-3.5-sonnet-20241022 -n 1 -r 5
-
-# Custom output directory
-prime env eval grading_env -m openai/gpt-4o-mini -n 1 -r 2 -o my_results
-```
 
 ### Inspecting Results
 
