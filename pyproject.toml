@@ -5,18 +5,8 @@ description = "RL environment testing project with Prime Intellect Verifiers"
 requires-python = ">=3.10"
 dependencies = [
     "verifiers>=0.1.6",
-]
-
-[project.optional-dependencies]
-prime = [
-    "prime-sandboxes",
-]
-docker = [
     "docker>=7.0.0",
-]
-all = [
     "prime-sandboxes",
-    "docker>=7.0.0",
 ]
 
 [build-system]
