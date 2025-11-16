@@ -70,9 +70,19 @@ class GradingEnv(vf.StatefulToolEnv):
             seed: Random seed for reproducibility
             **kwargs: Additional arguments passed to parent class
         """
+        # Load ground truth grades for verifier evaluation
+        ground_truth_path = Path(data_dir) / "ground_truth_grades.json"
+        with open(ground_truth_path) as f:
+            ground_truth_grades = json.load(f)
+
         # Create a Hugging Face dataset with one task
+        # Note: prompt must be a list of messages for MultiTurnEnv
+        # Include ground truth in 'info' column for accuracy verifiers
         dataset = Dataset.from_dict({
-            "prompt": ["Grade all student submissions and generate a summary report."],
+            "prompt": [
+                [{"role": "user", "content": "Grade all student submissions and generate a summary report."}]
+            ],
+            "info": [ground_truth_grades],  # Ground truth for verifiers
         })
 
         # Initialize sandbox provider (before parent init)
@@ -94,8 +104,16 @@ class GradingEnv(vf.StatefulToolEnv):
         with open(self.deadlines_path) as f:
             self.deadlines_data = json.load(f)
 
-        # Environment state
-        self.state: Optional[GradingState] = None
+        # Count total submissions
+        total_submissions = len(list(self.submissions_dir.glob("student_*_submission.py")))
+
+        # Initialize state (will be reset properly in reset())
+        self.state = GradingState(
+            submissions_graded=[],
+            total_submissions=total_submissions,
+            summary_generated=False,
+            current_phase="browsing",
+        )
         self.sandbox_id: Optional[str] = None
         self.step_count = 0
         self.logs: List[StepLog] = []
@@ -367,101 +385,70 @@ F (<60):    {grade_distribution['F']} students
 
         return initial_message, {"state": asdict(self.state)}
 
-    def _calculate_reward(self, tool_name: str, tool_result: str) -> float:
+    def get_reward_funcs(self):
         """
-        Calculate reward for the current step.
+        Return reward functions for verifiers library.
 
-        Reward structure:
-        - Grading a submission: +0.5
-        - Generating summary (if all graded): +1.0
-        - Invalid actions: 0.0
+        For ToolEnv environments, reward functions are called with (prompt, completion, info)
+        where completion is the list of messages in the trajectory.
+        We calculate rewards by examining which tools were called successfully.
         """
-        reward = 0.0
+        def completeness_reward(prompt, completion, info):
+            """Reward for successfully grading submissions."""
+            # Write to file to confirm this is being called
+            with open("/tmp/reward_called.txt", "a") as f:
+                f.write(f"completeness_reward called at {__import__('datetime').datetime.now()}\n")
+                f.write(f"completion type: {type(completion)}, is list: {isinstance(completion, list)}\n")
+                if isinstance(completion, list):
+                    f.write(f"completion length: {len(completion)}\n")
 
-        if tool_name == "write_feedback" and "marked as graded" in tool_result:
-            # Reward for successfully grading a submission
-            reward = 0.5
-            self.state.current_phase = "grading"
+            if not completion or not isinstance(completion, list):
+                return 0.0
 
-        elif tool_name == "generate_summary" and "Summary report generated" in tool_result:
-            # Big reward for completing summary
-            # Bonus if all submissions were graded
-            if len(self.state.submissions_graded) == self.state.total_submissions:
-                reward = 2.0  # Extra reward for completing everything
-            else:
-                reward = 1.0
+            # Count how many write_feedback tool calls succeeded
+            feedback_count = 0
+            for i, msg in enumerate(completion):
+                if isinstance(msg, dict) and msg.get("role") == "tool":
+                    content = msg.get("content", "")
+                    # Check if this was a successful write_feedback call
+                    if "marked as graded" in content:
+                        feedback_count += 1
 
-        elif "Error:" in tool_result:
-            # No reward for errors
-            reward = 0.0
+            reward = feedback_count * 0.5
+            with open("/tmp/reward_called.txt", "a") as f:
+                f.write(f"feedback_count: {feedback_count}, reward: {reward}\n\n")
+            return reward
 
-        else:
-            # Small reward for valid exploratory actions
-            reward = 0.1
+        def summary_reward(prompt, completion, info):
+            """Reward for generating summary report."""
+            if not completion or not isinstance(completion, list):
+                return 0.0
 
-        return reward
+            # Check if generate_summary was called successfully
+            for msg in completion:
+                if isinstance(msg, dict) and msg.get("role") == "tool":
+                    content = msg.get("content", "")
+                    if "Summary report generated" in content:
+                        # Check if all 10 students were graded first
+                        feedback_count = sum(1 for m in completion
+                                            if isinstance(m, dict) and
+                                            m.get("role") == "tool" and
+                                            "marked as graded" in m.get("content", ""))
 
-    async def step(self, action: dict) -> tuple[str, float, bool, bool, dict]:
-        """
-        Execute a tool and return results.
+                        if feedback_count == 10:
+                            return 2.0  # Bonus for completing everything
+                        else:
+                            return 1.0  # Partial credit
 
-        Args:
-            action: Dict with 'tool' and 'args' keys
+            return 0.0
 
-        Returns:
-            Tuple of (observation, reward, done, truncated, info)
-        """
-        self.step_count += 1
+        return [completeness_reward, summary_reward]
 
-        # Execute the tool
-        tool_name = action.get("tool", "")
-        tool_args = action.get("args", {})
+    def get_reward_weights(self):
+        """Return weights for reward functions (all weighted equally)."""
+        return [1.0, 1.0]
 
-        # Find the tool function by name
-        tool_func = self._tools_dict.get(tool_name)
-
-        if not tool_func:
-            observation = f"Error: Unknown tool '{tool_name}'"
-            reward = 0.0
-            done = False
-            truncated = False
-            info = {"error": "unknown_tool"}
-            return observation, reward, done, truncated, info
-
-        # Execute tool
-        try:
-            result = await tool_func(**tool_args)
-            observation = result
-        except Exception as e:
-            observation = f"Error executing {tool_name}: {str(e)}"
-            result = observation
-
-        # Calculate reward
-        reward = self._calculate_reward(tool_name, result)
-
-        # Check if done
-        done = self.state.current_phase == "completed"
-
-        # Log step
-        log = StepLog(
-            step=self.step_count,
-            tool=tool_name,
-            args=tool_args,
-            result=result[:200] if len(result) > 200 else result,  # Truncate long results
-            state=GradingState(**asdict(self.state)),
-            reward=reward,
-        )
-        self.logs.append(log)
-
-        info = {
-            "state": asdict(self.state),
-            "graded_count": len(self.state.submissions_graded),
-            "total_count": self.state.total_submissions,
-        }
-
-        return observation, reward, done, False, info
-
-    def update_tool_args(self, tool_name: str, tool_args: Dict[str, Any]) -> Dict[str, Any]:
+    def update_tool_args(self, tool_name: str, tool_args: Dict[str, Any], messages: Any, state: Dict[str, Any], **kwargs) -> Dict[str, Any]:
         """
         Update tool arguments based on current state (required by StatefulToolEnv).
 
@@ -471,6 +458,9 @@ F (<60):    {grade_distribution['F']} students
         Args:
             tool_name: Name of the tool being called
             tool_args: Original tool arguments
+            messages: Conversation history
+            state: Current environment state
+            **kwargs: Additional arguments
 
         Returns:
             Updated tool arguments

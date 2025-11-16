@@ -1,0 +1,40 @@
+# Orchestrator configuration for grading environment
+# Controls environment loading, rollout management, and evaluation
+
+[environment]
+# Environment ID - points to the grading environment loader
+id = "grading_env"
+
+[environment.args]
+# Path to grading data
+data_dir = "./data"
+
+# Sandbox provider selection
+# Options: "prime" (cloud) or "local" (docker)
+# Can be overridden by SANDBOX_PROVIDER environment variable
+# sandbox_provider = "local"
+
+[orchestrator]
+# Rollout management
+rollouts_per_example = 4  # Number of grading attempts per task
+max_concurrent = 8  # Concurrent rollouts
+
+# Episode constraints
+max_rollout_length = 50  # Max steps per episode (grading 4 students + summary)
+timeout = 600  # 10 minutes timeout (allows for sandbox operations)
+
+[evaluation]
+# Verifiers to use for evaluation
+verifiers = [
+    "src.evaluation.completeness_verifier:CompletenessVerifier",
+    "src.evaluation.accuracy_verifier:AccuracyVerifier",
+    "src.evaluation.policy_verifier:PolicyVerifier",
+    "src.evaluation.trajectory_verifier:TrajectoryVerifier",
+]
+
+# Evaluation frequency
+eval_every_n_rollouts = 100
+
+# Pass criteria
+min_accuracy = 0.75  # Minimum 75% grading accuracy
+min_completeness = 1.0  # Must grade all submissions
