@@ -1,479 +1,539 @@
-# Prime Intellect Verifier Test Project
+# Educational Grading Environment with Prime Intellect Verifiers
 
-A boilerplate project for testing RL environments with Prime Intellect Verifiers.
+A reinforcement learning environment for automated grading of student programming assignments using Prime Intellect Verifiers. Supports both Prime Intellect Cloud sandboxes and local Docker execution.
+
+## Overview
+
+This project implements a long-horizon grading task where an RL agent learns to:
+- Read and grade student code submissions
+- Apply grading rubrics consistently
+- Calculate late penalties from deadlines
+- Generate feedback and summary reports
+
+**Key Features:**
+- 🔄 Sandbox abstraction supporting Prime Cloud and local Docker
+- 📊 Multi-step grading workflow with 6 tools
+- ✅ Comprehensive verifiers for accuracy and policy compliance
+- 🎯 Reward shaping for correct grading behavior
+- 📈 Full trace logging for reproducibility
 
 ## Project Structure
 
 ```
 .
 ├── src/
-│   ├── __init__.py
-│   ├── run_episode.py              # Test script for GRC environment
-│   ├── requirements.txt            # Python dependencies
-│   └── environments/
-│       ├── __init__.py
-│       └── grc_test_env.py         # GRC test environment implementation
+│   ├── environments/
+│   │   └── grading_env.py           # Main grading environment
+│   ├── sandbox/
+│   │   ├── provider.py              # Abstract sandbox interface
+│   │   ├── prime_provider.py        # Prime Intellect Cloud backend
+│   │   ├── docker_provider.py       # Local Docker backend
+│   │   └── factory.py               # Provider selection logic
+│   └── evaluation/
+│       ├── completeness_verifier.py # Check all submissions graded
+│       ├── accuracy_verifier.py     # Compare vs ground truth
+│       ├── policy_verifier.py       # Validate late penalties
+│       └── trajectory_verifier.py   # Check tool usage patterns
+├── data/
+│   ├── submissions/                 # Student Python submissions
+│   ├── graded/                      # Generated feedback files
+│   ├── assignment_rubric.txt        # Grading criteria
+│   ├── deadlines.json               # Submission deadlines
+│   └── ground_truth_grades.json     # Expected grades for verifiers
 ├── configs/
-│   └── example_exp/
-│       ├── train.toml               # Trainer configuration
-│       ├── orch.toml                # Orchestrator configuration
-│       └── infer.toml               # Inference configuration
-├── pyproject.toml                   # Project dependencies and metadata
-├── DESIGN_CHOICES.md                # Design decisions documentation
+│   └── grading_exp/
+│       ├── train.toml               # Training configuration
+│       └── orch.toml                # Orchestrator configuration
+├── grading_env.py                   # Top-level environment wrapper
+├── pyproject.toml                   # Project dependencies
 └── README.md                        # This file
 ```
 
-## Setup
+## Quick Start
 
-### Prerequisites
+### 1. Clone the Repository
 
-- Python 3.10+
-- `uv` package manager (installed automatically during setup)
+```bash
+git clone <your-repo-url>
+cd PI-Grading
+```
 
-### Installation
+### 2. Install Dependencies
 
-1. **Install Prime CLI:**
+**Install uv package manager (if not already installed):**
 
-   ```bash
-   uv tool install prime
-   ```
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
 
-2. **Install project dependencies:**
+**Install Prime CLI:**
 
-   ```bash
-   uv sync
-   ```
+```bash
+uv tool install prime
+```
 
-3. **Authenticate with Prime Intellect:**
-   ```bash
-   export PATH="$HOME/.local/bin:$PATH"
-   prime login
-   ```
+**Install project dependencies:**
 
-## Design Choices
+```bash
+uv sync
+```
 
-### Project Structure
+**Activate virtual environment:**
 
-- **`src/` layout**: Standard Python package structure for better organization and import clarity
-- **Separate environments module**: Environments are isolated in `src/environments/` for modularity
-- **Config-based approach**: All RL training parameters are externalized in TOML files for easy experimentation
+```bash
+source .venv/bin/activate
+```
 
-### Environment Template
+### 3. Prerequisites
 
-The `example_env.py` template provides:
+#### For Local Docker Sandbox:
+- Install [Docker Desktop](https://www.docker.com/products/docker-desktop)
+- Start Docker Desktop
+- Verify Docker is running:
+  ```bash
+  docker ps
+  ```
 
-- **`load_environment()` function**: Standard entry point required by Verifiers
-- **Flexible base classes**: Support for `SingleTurnEnv`, `MultiTurnEnv`, and `ToolEnv`
-- **Configurable arguments**: Environment accepts kwargs for runtime configuration
-- **Reward function scaffolding**: Placeholder for rubrics implementation
+#### For Prime Intellect Cloud Sandbox:
+- Create a Prime Intellect account at [primeintellect.ai](https://primeintellect.ai)
+- Authenticate:
+  ```bash
+  prime auth login
+  ```
+- Purchase tokens for inference and sandbox usage
+
+### 4. Configure Sandbox Provider
+
+**Option A: Use Environment Variable (Recommended)**
+
+```bash
+# Use local Docker (default, free)
+export SANDBOX_PROVIDER=local
+
+# OR use Prime Intellect Cloud (scalable, paid)
+export SANDBOX_PROVIDER=prime
+```
+
+**Option B: Create .env File**
+
+```bash
+cp .env.local.example .env
+# Edit .env and set SANDBOX_PROVIDER=local or SANDBOX_PROVIDER=prime
+```
+
+## Running Evaluations
+
+### Quick Evaluation (1 task, 2 rollouts)
+
+```bash
+# With local Docker sandbox
+SANDBOX_PROVIDER=local prime env eval grading_env -m openai/gpt-4o-mini -n 1 -r 2
+
+# With Prime Cloud sandbox
+SANDBOX_PROVIDER=prime prime env eval grading_env -m openai/gpt-4o-mini -n 1 -r 2
+```
+
+**Expected output:**
+- Agent grades 4 student submissions
+- Generates individual feedback files in `data/graded/`
+- Creates summary report with statistics
+- Total time: ~15-20 seconds
+
+### View Available Models
+
+```bash
+prime inference models
+```
+
+**Cost-effective options:**
+- `openai/gpt-4o-mini` ($0.15/$0.6 per 1M tokens)
+- `google/gemini-2.5-flash-002` ($0.1/$0.4 per 1M tokens)
+- `deepseek/deepseek-chat` ($0.5/$1.5 per 1M tokens)
+
+**More powerful options:**
+- `anthropic/claude-3.5-sonnet-20241022` ($3/$15 per 1M tokens)
+- `openai/gpt-5-chat` ($1.25/$10 per 1M tokens)
+
+### Extended Evaluation
+
+```bash
+# More rollouts for better statistics
+prime env eval grading_env -m openai/gpt-4o-mini -n 1 -r 10
+
+# Using different model
+prime env eval grading_env -m anthropic/claude-3.5-sonnet-20241022 -n 1 -r 5
+
+# Custom output directory
+prime env eval grading_env -m openai/gpt-4o-mini -n 1 -r 2 -o my_results
+```
+
+### Inspecting Results
+
+```bash
+# List evaluation runs
+ls -lh outputs/evals/grading_env--openai--gpt-4o-mini/
+
+# View generated feedback
+cat data/graded/student_001_feedback.txt
+
+# View summary report
+cat data/graded/summary_report.txt
+
+# Check evaluation metadata
+cat outputs/evals/grading_env--openai--gpt-4o-mini/<run_id>/metadata.json
+```
+
+## Training the Model
+
+### Understanding the Training Process
+
+The training process uses reinforcement learning (PPO) to optimize an agent to grade submissions accurately:
+
+1. **Agent generates grading actions** (read files, check deadlines, write feedback)
+2. **Environment returns rewards** (+0.5 per graded submission, +2.0 for completing all)
+3. **Verifiers evaluate accuracy** (compare grades to ground truth)
+4. **Policy is updated** to maximize reward and accuracy
 
 ### Configuration Files
 
-Three separate config files for clear separation of concerns:
+**Training Config** (`configs/grading_exp/train.toml`):
+- Model settings (base model, learning rate)
+- Training hyperparameters (batch size, steps)
+- PPO parameters (clip range, entropy coefficient)
 
-1. **`train.toml`**: Model training parameters (learning rate, batch size, optimization)
-2. **`orch.toml`**: Environment loading and rollout management
-3. **`infer.toml`**: Inference/generation parameters (temperature, sampling)
+**Orchestrator Config** (`configs/grading_exp/orch.toml`):
+- Environment settings (data paths, sandbox provider)
+- Rollout management (concurrent rollouts, max length)
+- Evaluation verifiers and pass criteria
 
-This separation allows independent tuning of each component.
+### Running Training
 
-### Dependency Management
+**Basic training run:**
 
-- **`uv` for package management**: Fast, modern Python package manager
-- **Minimal dependencies**: Only `verifiers` included; additional deps added as needed
-- **Virtual environment**: Automatically managed by `uv sync`
-
-## GRC Test Environment
-
-This project includes a minimal Governance, Risk, and Compliance (GRC) test environment (`GRCMinimalEnv`) that models a simplified control testing workflow. The environment demonstrates a deterministic state machine with reward shaping and trace logging for verifier integration.
-
-### Environment Overview
-
-The `GRCMinimalEnv` is implemented in `src/environments/grc_test_env.py` and extends `gymnasium.Env`. It models a 4-step workflow for creating controls, scheduling tests, attaching evidence, and submitting results.
-
-**Key Characteristics:**
-
-- **Deterministic**: Same actions produce same results
-- **Single-episode**: Episodes terminate after result submission
-- **State machine**: Strict sequential transitions
-- **Reward shaping**: Incremental rewards for correct progression
-- **Trace logging**: Complete step-by-step logs for verification
-
-### Environment Structure
-
-#### State Machine
-
-The environment implements a 5-state finite state machine:
-
-```
-dashboard → control_created → test_scheduled → evidence_attached → result_submitted
+```bash
+vf-train configs/grading_exp/train.toml
 ```
 
-**States:**
+**With custom sandbox provider:**
 
-1. **`dashboard`**: Initial state, awaiting control creation
-2. **`control_created`**: Control created, awaiting test scheduling
-3. **`test_scheduled`**: Test scheduled, awaiting evidence attachment
-4. **`evidence_attached`**: Evidence attached, awaiting result submission
-5. **`result_submitted`**: Terminal state, episode complete
+```bash
+# Train with local Docker
+SANDBOX_PROVIDER=local vf-train configs/grading_exp/train.toml
 
-#### Observation Space
-
-Observations are simple state representations:
-
-```python
-{"view": <state_name>}
+# Train with Prime Cloud (for large-scale runs)
+SANDBOX_PROVIDER=prime vf-train configs/grading_exp/train.toml
 ```
 
-The `view` field contains the current state name as a string, providing minimal but sufficient information for decision-making.
+**Monitor training progress:**
 
-#### Action Space
+Training logs are saved to `outputs/train/` with:
+- Checkpoint files (model weights)
+- Training metrics (loss, reward)
+- Evaluation results from verifiers
 
-Actions are dictionary-based with the following structure:
+**Expected training time:**
+- **2000 steps** (default): ~2-4 hours on CPU
+- **GPU acceleration**: Use `--trainer-gpus` and `--inference-gpus` flags
+- **Cloud training**: Use Prime Cloud for distributed training
 
-```python
-{
-    "type": <action_type>,  # Required: action type string
-    "key": <string>,        # Optional: control identifier
-    "freq": <string>,       # Optional: test frequency
-    "name": <string>,       # Optional: evidence filename
-    "result": <string>      # Optional: test result
-}
+### Advanced Training Options
+
+```bash
+# Custom number of training steps
+vf-train configs/grading_exp/train.toml --max-steps 5000
+
+# Resume from checkpoint
+vf-train configs/grading_exp/train.toml --resume outputs/train/<checkpoint>/
+
+# Enable Weights & Biases logging
+# First edit configs/grading_exp/train.toml:
+#   [logging]
+#   use_wandb = true
+#   wandb_project = "grading-environment"
+vf-train configs/grading_exp/train.toml
 ```
 
-**Valid Actions:**
+## Switching Between Sandboxes
 
-1. **`create_control`**
+### Sandbox Comparison
 
-   - Required: `"key"` parameter (control identifier)
-   - Valid in state: `dashboard`
-   - Transitions to: `control_created`
+| Feature | Local Docker | Prime Intellect Cloud |
+|---------|-------------|----------------------|
+| **Cost** | Free | Pay per sandbox hour |
+| **Speed** | Fastest (local) | Network latency |
+| **Setup** | Docker Desktop required | Prime account + tokens |
+| **Scalability** | Limited by local resources | Unlimited cloud resources |
+| **Use Case** | Development & testing | Production & large-scale training |
 
-2. **`schedule_test`**
+### Method 1: Environment Variable (Per-Command)
 
-   - Required: `"freq"` parameter (must be `"weekly"`, `"monthly"`, or `"quarterly"`)
-   - Valid in state: `control_created`
-   - Transitions to: `test_scheduled`
+```bash
+# Run evaluation with Docker
+SANDBOX_PROVIDER=local prime env eval grading_env -m openai/gpt-4o-mini -n 1 -r 2
 
-3. **`attach_evidence`**
+# Run evaluation with Prime Cloud
+SANDBOX_PROVIDER=prime prime env eval grading_env -m openai/gpt-4o-mini -n 1 -r 2
 
-   - Required: `"name"` parameter (evidence filename)
-   - Valid in state: `test_scheduled`
-   - Transitions to: `evidence_attached`
+# Run training with Docker
+SANDBOX_PROVIDER=local vf-train configs/grading_exp/train.toml
 
-4. **`submit_result`**
-   - Required: `"result"` parameter (must be `"pass"` or `"fail"`)
-   - Valid in state: `evidence_attached`
-   - Transitions to: `result_submitted` (terminal)
-
-Invalid actions (wrong type, missing parameters, or executed out of sequence) are rejected with zero reward and an error message, but do not terminate the episode.
-
-### Task Trajectory
-
-A complete task trajectory consists of exactly 4 sequential actions following the state machine transitions:
-
-**Successful Trajectory:**
-
-1. Create a control with a unique key
-2. Schedule a test with valid frequency
-3. Attach evidence with a filename
-4. Submit result as "pass" or "fail"
-
-**Example Successful Path:**
-
-```python
-[
-    {"type": "create_control", "key": "SOX-001"},
-    {"type": "schedule_test", "freq": "quarterly"},
-    {"type": "attach_evidence", "name": "test_results.pdf"},
-    {"type": "submit_result", "result": "pass"}
-]
+# Run training with Prime Cloud
+SANDBOX_PROVIDER=prime vf-train configs/grading_exp/train.toml
 ```
 
-**Example Failure Path:**
+### Method 2: Export for Session
 
-```python
-[
-    {"type": "create_control", "key": "SOX-002"},
-    {"type": "schedule_test", "freq": "monthly"},
-    {"type": "attach_evidence", "name": "evidence.doc"},
-    {"type": "submit_result", "result": "fail"}
-]
+```bash
+# Set for all commands in current shell session
+export SANDBOX_PROVIDER=local
+
+# Now all commands use Docker
+prime env eval grading_env -m openai/gpt-4o-mini -n 1 -r 2
+vf-train configs/grading_exp/train.toml
+
+# Switch to Prime Cloud
+export SANDBOX_PROVIDER=prime
+
+# Now all commands use Prime Cloud
+prime env eval grading_env -m openai/gpt-4o-mini -n 1 -r 2
+vf-train configs/grading_exp/train.toml
 ```
 
-Both paths complete the workflow correctly, but differ in the final outcome and reward.
+### Method 3: .env File (Persistent)
+
+```bash
+# Create .env file
+cp .env.local.example .env
+
+# Edit .env file
+# Set: SANDBOX_PROVIDER=local
+# or:  SANDBOX_PROVIDER=prime
+
+# No need to set environment variable - automatically loaded
+prime env eval grading_env -m openai/gpt-4o-mini -n 1 -r 2
+```
+
+### Verifying Sandbox Configuration
+
+```bash
+# Check current setting
+echo "Current SANDBOX_PROVIDER: ${SANDBOX_PROVIDER:-local (default)}"
+
+# Test Docker sandbox
+SANDBOX_PROVIDER=local python3 -c "
+from src.sandbox import create_sandbox_provider
+import asyncio
+
+async def test():
+    provider = create_sandbox_provider()
+    print(f'Provider: {type(provider).__name__}')
+    sandbox_id = await provider.create()
+    print(f'Sandbox ID: {sandbox_id}')
+    await provider.cleanup(sandbox_id)
+    print('✅ Docker sandbox working!')
+
+asyncio.run(test())
+"
+
+# Test Prime Cloud sandbox
+SANDBOX_PROVIDER=prime python3 -c "
+from src.sandbox import create_sandbox_provider
+import asyncio
+
+async def test():
+    provider = create_sandbox_provider()
+    print(f'Provider: {type(provider).__name__}')
+    sandbox_id = await provider.create()
+    print(f'Sandbox ID: {sandbox_id}')
+    await provider.cleanup(sandbox_id)
+    print('✅ Prime Cloud sandbox working!')
+
+asyncio.run(test())
+"
+```
+
+## Environment Details
+
+### Grading Workflow
+
+The agent follows this workflow:
+
+1. **List submissions** → See all 4 student files
+2. **Read rubric** → Understand grading criteria
+3. **For each student:**
+   - Read submission code
+   - Check deadline status
+   - Grade according to rubric
+   - Calculate late penalty
+   - Write feedback file
+4. **Generate summary** → Statistics and grade distribution
+
+### Available Tools
+
+The agent has access to 6 tools:
+
+1. `list_submissions()` → Lists all ungraded submissions
+2. `read_submission(filename)` → Reads a student's code
+3. `read_rubric()` → Gets grading criteria
+4. `check_deadline(student_id)` → Gets deadline info and late penalty
+5. `write_feedback(...)` → Writes graded feedback file
+6. `generate_summary()` → Creates summary report
 
 ### Reward Structure
 
-The environment uses reward shaping to guide learning:
+- **+0.5** for each successfully graded submission
+- **+2.0** for generating summary after grading all submissions
+- **+0.1** for valid exploratory actions (reading files)
+- **0.0** for errors or invalid actions
 
-- **Step rewards**: `0.25` for each valid state transition (steps 1-4)
-- **Success bonus**: `+0.5` bonus on final step if `result == "pass"`
-- **Invalid actions**: `0.0` reward with error message
+**Maximum possible reward:** 4.0 (4 students × 0.5 + 2.0 summary bonus)
 
-**Reward Calculation:**
+### Evaluation Verifiers
 
-- Successful trajectory (pass): `0.25 + 0.25 + 0.25 + 0.75 = 1.5` total reward
-- Failure trajectory (fail): `0.25 + 0.25 + 0.25 + 0.25 = 1.0` total reward
-- Incomplete trajectory: `0.25 × n` where `n` is number of valid steps completed
+Four verifiers assess agent performance:
 
-The reward structure incentivizes:
+1. **CompletenessVerifier** → Checks all 4 submissions were graded
+2. **AccuracyVerifier** → Compares grades to ground truth
+3. **PolicyVerifier** → Validates late penalty application
+4. **TrajectoryVerifier** → Ensures correct tool usage sequence
 
-1. Following the correct sequence
-2. Completing all steps
-3. Achieving successful outcomes (pass results)
+**Pass Criteria** (from `configs/grading_exp/orch.toml`):
+- Minimum 75% grading accuracy
+- 100% completeness (all submissions graded)
 
-### Verifier Integration
+## Troubleshooting
 
-The environment implements trace logging for external verifier integration through the `get_trace()` method.
-
-#### Step Logging
-
-Each step generates a `StepLog` dataclass containing:
-
-- `step`: Step number (1-indexed)
-- `state_before`: State before action execution
-- `action`: The action dictionary that was executed
-- `state_after`: State after action execution
-- `result`: Result code (`"control_created"`, `"test_scheduled"`, `"evidence_attached"`, `"result_submitted"`, `"invalid"`, `"finished"`)
-- `message`: Human-readable message describing the step outcome
-- `reward`: Reward received for this step
-- `done`: Whether episode terminated after this step
-
-#### Trace Format
-
-The `get_trace()` method returns a JSON-serializable list of step logs:
-
-```python
-[
-    {
-        "step": 1,
-        "state_before": "dashboard",
-        "action": {"type": "create_control", "key": "SOX-001"},
-        "state_after": "control_created",
-        "result": "control_created",
-        "message": "Control 'SOX-001' created.",
-        "reward": 0.25,
-        "done": false
-    },
-    # ... additional steps
-]
-```
-
-This trace format enables:
-
-- **External verification**: Verifiers can analyze complete trajectories
-- **Debugging**: Full visibility into agent behavior
-- **Evaluation**: Automated assessment of task completion
-- **Reproducibility**: Complete record of environment interactions
-
-### Test Execution
-
-The test suite (`src/run_episode.py`) executes two predefined trajectories:
-
-1. **Successful Trajectory**: Completes workflow with `result: "pass"`
-2. **Failure Trajectory**: Completes workflow with `result: "fail"`
-
-**Running Tests:**
+### Docker Issues
 
 ```bash
-PYTHONPATH="/Users/Diane/Desktop/PI Verifier Test" python3 src/run_episode.py
+# Check Docker is running
+docker ps
+
+# If not running, start Docker Desktop
+
+# Pull Python image if needed
+docker pull python:3.11-slim
+
+# Check Docker permissions
+docker run hello-world
 ```
 
-### Test Outcomes and Findings
-
-#### Successful Trajectory Results
-
-**Execution Summary:**
-
-- **Total reward**: `1.5` (0.25 + 0.25 + 0.25 + 0.75)
-- **Steps completed**: 4/4
-- **Final result**: `"pass"`
-- **Episode status**: Completed successfully
-
-**State Transitions:**
-
-1. `dashboard` → `control_created` (reward: 0.25)
-2. `control_created` → `test_scheduled` (reward: 0.25)
-3. `test_scheduled` → `evidence_attached` (reward: 0.25)
-4. `evidence_attached` → `result_submitted` (reward: 0.75, includes 0.5 bonus)
-
-**Key Observations:**
-
-- All state transitions executed correctly
-- Reward shaping provided incremental feedback
-- Success bonus correctly applied for pass result
-- Episode terminated appropriately after result submission
-
-#### Failure Trajectory Results
-
-**Execution Summary:**
-
-- **Total reward**: `1.0` (0.25 + 0.25 + 0.25 + 0.25)
-- **Steps completed**: 4/4
-- **Final result**: `"fail"`
-- **Episode status**: Completed (without success bonus)
-
-**State Transitions:**
-
-1. `dashboard` → `control_created` (reward: 0.25)
-2. `control_created` → `test_scheduled` (reward: 0.25)
-3. `test_scheduled` → `evidence_attached` (reward: 0.25)
-4. `evidence_attached` → `result_submitted` (reward: 0.25, no bonus)
-
-**Key Observations:**
-
-- Workflow completed correctly despite failure outcome
-- No success bonus applied (correct behavior)
-- Reward difference (1.0 vs 1.5) correctly penalizes failure
-- State machine enforced correct sequence regardless of outcome
-
-#### Overall Findings
-
-**Environment Functionality:**
-
-- State machine correctly enforces sequential workflow
-- Reward shaping provides appropriate learning signal
-- Success bonus correctly differentiates pass/fail outcomes
-- Episode termination works as expected
-- Trace logging captures complete trajectory information
-
-**Verifier Readiness:**
-
-- Trace format is JSON-serializable and complete
-- Step logs contain all necessary information for verification
-- State transitions are clearly documented
-- Reward signals are properly structured
-
-**Design Validation:**
-
-- Deterministic behavior enables reproducible testing
-- Minimal observation space sufficient for task completion
-- Action validation prevents invalid state transitions
-- Reward structure incentivizes correct behavior
-
-**Potential Improvements:**
-
-- Add support for multiple episodes per reset
-- Implement action masking for invalid actions
-- Add more granular reward signals for partial completion
-- Support for parallel control workflows
-
-## Quick Start
-
-### Running the GRC Test Environment
-
-To test the GRC environment with predefined trajectories:
-
-1. **Install dependencies:**
-
-   ```bash
-   pip3 install -r src/requirements.txt
-   ```
-
-2. **Run the test script:**
-   ```bash
-   PYTHONPATH="$(pwd)" python3 src/run_episode.py
-   ```
-
-This executes two test trajectories (successful and failure paths) and outputs complete trace logs in JSON format.
-
-## Usage
-
-### Creating a Custom Environment
-
-1. Use `src/environments/grc_test_env.py` as a reference or create a new environment:
-
-   ```bash
-   cp src/environments/grc_test_env.py src/environments/my_task.py
-   ```
-
-2. Implement your environment class:
-
-   - Extend `gymnasium.Env` or use Verifiers base classes (`SingleTurnEnv`, `MultiTurnEnv`, or `ToolEnv`)
-   - Define state machine and transitions
-   - Implement reward functions
-   - Add trace logging via `get_trace()` method for verifier integration
-
-3. Update `configs/example_exp/orch.toml`:
-
-   ```toml
-   [environment]
-   id = "src.environments.my_task:load_environment"
-   ```
-
-   Or use the environment directly if it doesn't require a loader function.
-
-### Running Evaluations
-
-Quick evaluation with an OpenAI model:
+### Prime Cloud Issues
 
 ```bash
-export PATH="$HOME/.local/bin:$PATH"
-uv run vf-eval <environment-name> -m <model-name>
+# Check authentication
+prime auth status
+
+# Re-authenticate if needed
+prime auth login
+
+# Check sandbox access
+prime sandboxes list
+
+# Verify tokens balance
+prime account balance
 ```
 
-### Running RL Training
-
-Launch training with the configured experiment:
+### Import Errors
 
 ```bash
-export PATH="$HOME/.local/bin:$PATH"
-uv run rl \
-  --trainer @ configs/example_exp/train.toml \
-  --orchestrator @ configs/example_exp/orch.toml \
-  --inference @ configs/example_exp/infer.toml
+# Ensure virtual environment is activated
+source .venv/bin/activate
+
+# Reinstall dependencies
+uv sync
+
+# Verify installation
+python3 -c "import verifiers; print(verifiers.__version__)"
 ```
 
-Adjust GPU allocation based on hardware:
+### Evaluation Warnings
+
+**"eval_dataset is not set, falling back to train dataset"**
+- ✅ Normal - we only have one grading task
+- Not a problem for this use case
+
+**"Neither 'answer' nor 'info' column found"**
+- ❌ Should be fixed - means ground truth isn't loaded
+- Check `data/ground_truth_grades.json` exists
+- Verify `src/environments/grading_env.py` loads it
+
+## Development
+
+### Running Tests
 
 ```bash
-uv run rl \
-  --trainer @ configs/example_exp/train.toml \
-  --orchestrator @ configs/example_exp/orch.toml \
-  --inference @ configs/example_exp/infer.toml \
-  --trainer-gpus 2 --inference-gpus 6
+# Test grading environment
+python3 tests/test_grading_env.py
+
+# Test evaluation verifiers
+python3 tests/test_verifiers.py
+
+# Test sandbox providers
+./test_both_sandboxes.sh
 ```
 
-## Environment Upload (Optional)
+### Modifying the Environment
 
-To share your environment on Prime Intellect's Environments Hub:
+**To add new tools:**
 
-1. Initialize with Prime CLI:
+1. Add tool function to `_create_tools()` in `src/environments/grading_env.py`
+2. Update reward calculation in `_calculate_reward()`
+3. Test with `prime env eval`
 
-   ```bash
-   prime env init <your-env-name>
-   ```
+**To change grading data:**
 
-2. Implement and test your environment locally
+1. Modify files in `data/submissions/`
+2. Update `data/ground_truth_grades.json`
+3. Adjust `data/deadlines.json`
+4. Re-run evaluations
 
-3. Upload:
+**To modify verifiers:**
 
-   ```bash
-   prime env upload
-   ```
+1. Edit verifier classes in `src/evaluation/`
+2. Update pass criteria in `configs/grading_exp/orch.toml`
+3. Test with evaluations
 
-4. Others can then install:
-   ```bash
-   prime env install <owner>/<environment-name>
-   ```
+## Common Commands Reference
 
-## Next Steps
+```bash
+# Setup
+uv sync                                    # Install dependencies
+source .venv/bin/activate                  # Activate environment
+prime auth login                           # Authenticate with Prime
 
-1. Replace `example_env.py` with your actual task implementation
-2. Define reward functions (rubrics) for your task
-3. Adjust configuration files for your specific requirements
-4. Test locally before running full training
-5. Monitor training progress and tune hyperparameters
+# Evaluation
+prime env eval grading_env -m openai/gpt-4o-mini -n 1 -r 2  # Quick test
+prime inference models                     # List available models
+ls data/graded/                           # View graded output
+
+# Training
+vf-train configs/grading_exp/train.toml   # Start training
+ls outputs/train/                         # View training outputs
+
+# Sandbox Management
+export SANDBOX_PROVIDER=local             # Use Docker
+export SANDBOX_PROVIDER=prime             # Use Prime Cloud
+docker ps                                 # Check Docker
+prime sandboxes list                      # Check Prime sandboxes
+
+# Debugging
+python3 tests/test_grading_env.py         # Test environment
+cat data/graded/student_001_feedback.txt  # View feedback
+cat data/graded/summary_report.txt        # View summary
+```
 
 ## Resources
 
-- [Verifiers Documentation](https://verifiers.readthedocs.io/)
-- [Prime Intellect Docs](https://docs.primeintellect.ai/)
-- [Environments Hub](https://github.com/PrimeIntellect-ai/verifiers)
+- [Prime Intellect Verifiers Documentation](https://docs.primeintellect.ai/verifiers/)
+- [Prime Intellect Platform](https://primeintellect.ai)
+- [Docker Documentation](https://docs.docker.com/)
+- [PPO Algorithm Paper](https://arxiv.org/abs/1707.06347)
 
-## Notes
+## License
 
-- The `vf-setup` command referenced in some documentation may not be available; config files are provided manually
-- Environment IDs in `orch.toml` use Python module path format: `module.path:function_name`
-- All config files are in TOML format for readability and easy editing
+[Your License Here]
+
+## Contributing
+
+[Your Contributing Guidelines Here]

@@ -127,6 +127,11 @@ class GradingEnv(vf.StatefulToolEnv):
         # Initialize parent with tools
         super().__init__(dataset=dataset, tools=tools, **kwargs)
 
+        # Add reward functions to rubric (required for scoring during evaluation)
+        reward_funcs = self._get_reward_functions()
+        for func in reward_funcs:
+            self.rubric.add_reward_func(func, weight=1.0)
+
     def _create_tools(self):
         """Create the tools available to the agent."""
 
@@ -385,9 +390,9 @@ F (<60):    {grade_distribution['F']} students
 
         return initial_message, {"state": asdict(self.state)}
 
-    def get_reward_funcs(self):
+    def _get_reward_functions(self):
         """
-        Return reward functions for verifiers library.
+        Define reward functions for the grading environment.
 
         For ToolEnv environments, reward functions are called with (prompt, completion, info)
         where completion is the list of messages in the trajectory.
@@ -395,13 +400,6 @@ F (<60):    {grade_distribution['F']} students
         """
         def completeness_reward(prompt, completion, info):
             """Reward for successfully grading submissions."""
-            # Write to file to confirm this is being called
-            with open("/tmp/reward_called.txt", "a") as f:
-                f.write(f"completeness_reward called at {__import__('datetime').datetime.now()}\n")
-                f.write(f"completion type: {type(completion)}, is list: {isinstance(completion, list)}\n")
-                if isinstance(completion, list):
-                    f.write(f"completion length: {len(completion)}\n")
-
             if not completion or not isinstance(completion, list):
                 return 0.0
 
@@ -414,10 +412,8 @@ F (<60):    {grade_distribution['F']} students
                     if "marked as graded" in content:
                         feedback_count += 1
 
-            reward = feedback_count * 0.5
-            with open("/tmp/reward_called.txt", "a") as f:
-                f.write(f"feedback_count: {feedback_count}, reward: {reward}\n\n")
-            return reward
+            # +0.5 per successfully graded submission
+            return feedback_count * 0.5
 
         def summary_reward(prompt, completion, info):
             """Reward for generating summary report."""
@@ -443,10 +439,6 @@ F (<60):    {grade_distribution['F']} students
             return 0.0
 
         return [completeness_reward, summary_reward]
-
-    def get_reward_weights(self):
-        """Return weights for reward functions (all weighted equally)."""
-        return [1.0, 1.0]
 
     def update_tool_args(self, tool_name: str, tool_args: Dict[str, Any], messages: Any, state: Dict[str, Any], **kwargs) -> Dict[str, Any]:
         """
