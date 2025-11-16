@@ -1585,7 +1585,7 @@ wheels = [
 
 [[package]]
 name = "prime-sandboxes"
-version = "0.2.0"
+version = "0.2.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiofiles" },
@@ -1593,7 +1593,7 @@ dependencies = [
     { name = "pydantic" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fa/dd/f594d868c82a96d405c66041d92f92c9c162626bd86cb96e930bd82cc66c/prime_sandboxes-0.2.0-py3-none-any.whl", hash = "sha256:8532fc90994294dada283ee03bfe6b46ae1955ece5c059273385c76c72147091", size = 16025, upload-time = "2025-11-05T22:16:51.664Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/50/e4c75ab9c4ddc6aa64e7282a50e002a78d1c0901c412c543b397f1db0678/prime_sandboxes-0.2.4-py3-none-any.whl", hash = "sha256:763ba4fa0573567596324ec2518897e5eabcc28c25ffd2f48176a6c4757f42d0", size = 16928, upload-time = "2025-11-13T01:33:55.113Z" },
 ]
 
 [[package]]
