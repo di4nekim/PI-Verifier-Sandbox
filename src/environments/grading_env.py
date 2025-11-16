@@ -142,18 +142,30 @@ class GradingEnv(vf.StatefulToolEnv):
             Returns:
                 JSON string containing list of ungraded submissions with metadata
             """
+            # Ensure sandbox is initialized
+            if self.sandbox_id is None:
+                return json.dumps({"error": "Sandbox not initialized. Call reset() first."})
+
+            # List files in sandbox
+            result = await self.sandbox_provider.execute(
+                self.sandbox_id,
+                "ls -1 /workspace/submissions/student_*_submission.py 2>/dev/null || echo ''"
+            )
+
             submissions = []
-            for file_path in sorted(self.submissions_dir.glob("student_*_submission.py")):
-                student_id = file_path.stem.replace("_submission", "")
+            if result.strip():
+                filenames = [line.strip().split('/')[-1] for line in result.strip().split('\n') if line.strip()]
+                for filename in sorted(filenames):
+                    student_id = filename.replace("_submission.py", "")
 
-                # Check if already graded
-                graded = student_id in self.state.submissions_graded
+                    # Check if already graded
+                    graded = student_id in self.state.submissions_graded
 
-                submissions.append({
-                    "student_id": student_id,
-                    "filename": file_path.name,
-                    "graded": graded,
-                })
+                    submissions.append({
+                        "student_id": student_id,
+                        "filename": filename,
+                        "graded": graded,
+                    })
 
             return json.dumps({
                 "total": len(submissions),
@@ -172,12 +184,14 @@ class GradingEnv(vf.StatefulToolEnv):
             Returns:
                 Contents of the submission file
             """
-            file_path = self.submissions_dir / filename
-            if not file_path.exists():
-                return f"Error: File '{filename}' not found"
-
-            with open(file_path) as f:
-                return f.read()
+            try:
+                content = await self.sandbox_provider.read_file(
+                    self.sandbox_id,
+                    f"/workspace/submissions/{filename}"
+                )
+                return content
+            except Exception as e:
+                return f"Error: File '{filename}' not found - {str(e)}"
 
         async def read_rubric() -> str:
             """
@@ -186,8 +200,10 @@ class GradingEnv(vf.StatefulToolEnv):
             Returns:
                 Contents of the rubric file
             """
-            with open(self.rubric_path) as f:
-                return f.read()
+            return await self.sandbox_provider.read_file(
+                self.sandbox_id,
+                "/workspace/assignment_rubric.txt"
+            )
 
         async def check_deadline(student_id: str) -> str:
             """
@@ -199,10 +215,17 @@ class GradingEnv(vf.StatefulToolEnv):
             Returns:
                 JSON string with deadline info and penalty
             """
-            if student_id not in self.deadlines_data["submissions"]:
+            # Read deadlines from sandbox
+            deadlines_content = await self.sandbox_provider.read_file(
+                self.sandbox_id,
+                "/workspace/deadlines.json"
+            )
+            deadlines_data = json.loads(deadlines_content)
+
+            if student_id not in deadlines_data["submissions"]:
                 return json.dumps({"error": f"Student {student_id} not found"})
 
-            student_data = self.deadlines_data["submissions"][student_id]
+            student_data = deadlines_data["submissions"][student_id]
             status = student_data["status"]
 
             # Calculate penalty
@@ -246,7 +269,6 @@ class GradingEnv(vf.StatefulToolEnv):
 
             # Create feedback file
             feedback_filename = f"{student_id}_feedback.txt"
-            feedback_path = self.graded_dir / feedback_filename
 
             feedback_content = f"""CS 101 - Assignment 3 Grading Feedback
 Student ID: {student_id}
@@ -262,8 +284,12 @@ DETAILED FEEDBACK:
 {feedback}
 """
 
-            with open(feedback_path, 'w') as f:
-                f.write(feedback_content)
+            # Write to sandbox
+            await self.sandbox_provider.write_file(
+                self.sandbox_id,
+                f"/workspace/graded/{feedback_filename}",
+                feedback_content
+            )
 
             # Mark as graded
             if student_id not in self.state.submissions_graded:
@@ -281,11 +307,16 @@ DETAILED FEEDBACK:
             if self.state.summary_generated:
                 return "Error: Summary report already generated"
 
-            # Read all feedback files
-            graded_files = list(self.graded_dir.glob("student_*_feedback.txt"))
+            # List feedback files in sandbox
+            result = await self.sandbox_provider.execute(
+                self.sandbox_id,
+                "ls -1 /workspace/graded/student_*_feedback.txt 2>/dev/null || echo ''"
+            )
 
-            if len(graded_files) == 0:
+            if not result.strip():
                 return "Error: No submissions have been graded yet"
+
+            graded_files = [line.strip() for line in result.strip().split('\n') if line.strip()]
 
             # Parse feedback files to extract scores
             scores = []
@@ -293,22 +324,25 @@ DETAILED FEEDBACK:
             grade_distribution = {"A": 0, "B": 0, "C": 0, "D": 0, "F": 0}
 
             for feedback_file in graded_files:
-                with open(feedback_file) as f:
-                    content = f.read()
+                # Read each feedback file from sandbox
+                content = await self.sandbox_provider.read_file(
+                    self.sandbox_id,
+                    feedback_file
+                )
 
-                    # Extract scores (simple parsing)
-                    for line in content.split('\n'):
-                        if line.startswith("Final Score:"):
-                            score = int(line.split(':')[1].strip().split('/')[0])
-                            scores.append(score)
-                        elif line.startswith("Late Penalty:") and "-" in line:
-                            penalty = int(line.split('-')[1].strip().split()[0])
-                            if penalty > 0:
-                                late_count += 1
-                        elif line.startswith("Letter Grade:"):
-                            grade = line.split(':')[1].strip()
-                            if grade in grade_distribution:
-                                grade_distribution[grade] += 1
+                # Extract scores (simple parsing)
+                for line in content.split('\n'):
+                    if line.startswith("Final Score:"):
+                        score = int(line.split(':')[1].strip().split('/')[0])
+                        scores.append(score)
+                    elif line.startswith("Late Penalty:") and "-" in line:
+                        penalty = int(line.split('-')[1].strip().split()[0])
+                        if penalty > 0:
+                            late_count += 1
+                    elif line.startswith("Letter Grade:"):
+                        grade = line.split(':')[1].strip()
+                        if grade in grade_distribution:
+                            grade_distribution[grade] += 1
 
             # Calculate statistics
             avg_score = sum(scores) / len(scores) if scores else 0
@@ -336,10 +370,12 @@ D (60-69):  {grade_distribution['D']} students
 F (<60):    {grade_distribution['F']} students
 """
 
-            # Write summary to file
-            summary_path = self.graded_dir / "summary_report.txt"
-            with open(summary_path, 'w') as f:
-                f.write(summary)
+            # Write summary to sandbox
+            await self.sandbox_provider.write_file(
+                self.sandbox_id,
+                "/workspace/graded/summary_report.txt",
+                summary
+            )
 
             self.state.summary_generated = True
             self.state.current_phase = "completed"
@@ -356,8 +392,11 @@ F (<60):    {grade_distribution['F']} students
             generate_summary,
         ]
 
-    async def reset(self, seed: Optional[int] = None) -> tuple[str, dict]:
-        """Reset the environment to initial state."""
+    async def setup_state(self, state: dict) -> dict:
+        """
+        Setup state for each rollout. This is called by StatefulToolEnv before each rollout.
+        This is where we create and initialize the sandbox.
+        """
         # Clear graded directory
         for file in self.graded_dir.glob("*"):
             if file.is_file():
@@ -366,7 +405,7 @@ F (<60):    {grade_distribution['F']} students
         # Count total submissions
         total_submissions = len(list(self.submissions_dir.glob("student_*_submission.py")))
 
-        # Initialize state
+        # Initialize grading state
         self.state = GradingState(
             submissions_graded=[],
             total_submissions=total_submissions,
@@ -380,15 +419,36 @@ F (<60):    {grade_distribution['F']} students
         # Create sandbox
         self.sandbox_id = await self.sandbox_provider.create()
 
-        initial_message = (
-            f"Grading environment initialized.\n"
-            f"Total submissions to grade: {total_submissions}\n"
-            f"Use 'list_submissions' to see all submissions.\n"
-            f"Use 'read_rubric' to see grading criteria.\n"
-            f"Sandbox ready: {self.sandbox_id}"
-        )
+        # Upload data files to sandbox
+        # Create workspace directory structure
+        await self.sandbox_provider.execute(self.sandbox_id, "mkdir -p /workspace/submissions")
+        await self.sandbox_provider.execute(self.sandbox_id, "mkdir -p /workspace/graded")
 
-        return initial_message, {"state": asdict(self.state)}
+        # Upload rubric
+        with open(self.rubric_path) as f:
+            rubric_content = f.read()
+        await self.sandbox_provider.write_file(self.sandbox_id, "/workspace/assignment_rubric.txt", rubric_content)
+
+        # Upload deadlines
+        with open(self.deadlines_path) as f:
+            deadlines_content = f.read()
+        await self.sandbox_provider.write_file(self.sandbox_id, "/workspace/deadlines.json", deadlines_content)
+
+        # Upload all student submissions
+        for submission_file in self.submissions_dir.glob("student_*_submission.py"):
+            with open(submission_file) as f:
+                content = f.read()
+            await self.sandbox_provider.write_file(
+                self.sandbox_id,
+                f"/workspace/submissions/{submission_file.name}",
+                content
+            )
+
+        # Store sandbox_id in state for cleanup
+        state["sandbox_id"] = self.sandbox_id
+        state["grading_state"] = asdict(self.state)
+
+        return state
 
     def _get_reward_functions(self):
         """

@@ -5,12 +5,14 @@ A reinforcement learning environment for automated grading of student programmin
 ## Overview
 
 This project implements a long-horizon grading task where an RL agent learns to:
+
 - Read and grade student code submissions
 - Apply grading rubrics consistently
 - Calculate late penalties from deadlines
 - Generate feedback and summary reports
 
 **Key Features:**
+
 - 🔄 Sandbox abstraction supporting Prime Cloud and local Docker
 - 📊 Multi-step grading workflow with 6 tools
 - ✅ Comprehensive verifiers for accuracy and policy compliance
@@ -87,6 +89,7 @@ source .venv/bin/activate
 ### 3. Prerequisites
 
 #### For Local Docker Sandbox:
+
 - Install [Docker Desktop](https://www.docker.com/products/docker-desktop)
 - Start Docker Desktop
 - Verify Docker is running:
@@ -95,10 +98,11 @@ source .venv/bin/activate
   ```
 
 #### For Prime Intellect Cloud Sandbox:
+
 - Create a Prime Intellect account at [primeintellect.ai](https://primeintellect.ai)
 - Authenticate:
   ```bash
-  prime auth login
+  prime login
   ```
 - Purchase tokens for inference and sandbox usage
 
@@ -134,6 +138,7 @@ SANDBOX_PROVIDER=prime prime env eval grading_env -m openai/gpt-4o-mini -n 1 -r 
 ```
 
 **Expected output:**
+
 - Agent grades 4 student submissions
 - Generates individual feedback files in `data/graded/`
 - Creates summary report with statistics
@@ -146,11 +151,13 @@ prime inference models
 ```
 
 **Cost-effective options:**
+
 - `openai/gpt-4o-mini` ($0.15/$0.6 per 1M tokens)
 - `google/gemini-2.5-flash-002` ($0.1/$0.4 per 1M tokens)
 - `deepseek/deepseek-chat` ($0.5/$1.5 per 1M tokens)
 
 **More powerful options:**
+
 - `anthropic/claude-3.5-sonnet-20241022` ($3/$15 per 1M tokens)
 - `openai/gpt-5-chat` ($1.25/$10 per 1M tokens)
 
@@ -197,11 +204,13 @@ The training process uses reinforcement learning (PPO) to optimize an agent to g
 ### Configuration Files
 
 **Training Config** (`configs/grading_exp/train.toml`):
+
 - Model settings (base model, learning rate)
 - Training hyperparameters (batch size, steps)
 - PPO parameters (clip range, entropy coefficient)
 
 **Orchestrator Config** (`configs/grading_exp/orch.toml`):
+
 - Environment settings (data paths, sandbox provider)
 - Rollout management (concurrent rollouts, max length)
 - Evaluation verifiers and pass criteria
@@ -227,11 +236,13 @@ SANDBOX_PROVIDER=prime vf-train configs/grading_exp/train.toml
 **Monitor training progress:**
 
 Training logs are saved to `outputs/train/` with:
+
 - Checkpoint files (model weights)
 - Training metrics (loss, reward)
 - Evaluation results from verifiers
 
 **Expected training time:**
+
 - **2000 steps** (default): ~2-4 hours on CPU
 - **GPU acceleration**: Use `--trainer-gpus` and `--inference-gpus` flags
 - **Cloud training**: Use Prime Cloud for distributed training
@@ -257,13 +268,13 @@ vf-train configs/grading_exp/train.toml
 
 ### Sandbox Comparison
 
-| Feature | Local Docker | Prime Intellect Cloud |
-|---------|-------------|----------------------|
-| **Cost** | Free | Pay per sandbox hour |
-| **Speed** | Fastest (local) | Network latency |
-| **Setup** | Docker Desktop required | Prime account + tokens |
-| **Scalability** | Limited by local resources | Unlimited cloud resources |
-| **Use Case** | Development & testing | Production & large-scale training |
+| Feature         | Local Docker               | Prime Intellect Cloud             |
+| --------------- | -------------------------- | --------------------------------- |
+| **Cost**        | Free                       | Pay per sandbox hour              |
+| **Speed**       | Fastest (local)            | Network latency                   |
+| **Setup**       | Docker Desktop required    | Prime account + tokens            |
+| **Scalability** | Limited by local resources | Unlimited cloud resources         |
+| **Use Case**    | Development & testing      | Production & large-scale training |
 
 ### Method 1: Environment Variable (Per-Command)
 
@@ -398,6 +409,7 @@ Four verifiers assess agent performance:
 4. **TrajectoryVerifier** → Ensures correct tool usage sequence
 
 **Pass Criteria** (from `configs/grading_exp/orch.toml`):
+
 - Minimum 75% grading accuracy
 - 100% completeness (all submissions graded)
 
@@ -450,10 +462,12 @@ python3 -c "import verifiers; print(verifiers.__version__)"
 ### Evaluation Warnings
 
 **"eval_dataset is not set, falling back to train dataset"**
+
 - ✅ Normal - we only have one grading task
 - Not a problem for this use case
 
 **"Neither 'answer' nor 'info' column found"**
+
 - ❌ Should be fixed - means ground truth isn't loaded
 - Check `data/ground_truth_grades.json` exists
 - Verify `src/environments/grading_env.py` loads it
