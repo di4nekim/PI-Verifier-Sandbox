@@ -43,4 +43,5 @@ checkpoints/
 runs/
 wandb/
 .env.local
+outputs/
 
