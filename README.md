@@ -48,7 +48,7 @@ This project implements a long-horizon grading task where an RL agent learns to:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/andyren12/PI-Verifiers_Grading
+git clone https://github.com/andyren12/PI-Verifiers-Grading.git
 cd PI-Verifiers-Grading
 ```
 
