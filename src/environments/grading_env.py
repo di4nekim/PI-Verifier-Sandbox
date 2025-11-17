@@ -80,7 +80,7 @@ class GradingEnv(vf.StatefulToolEnv):
         # Include ground truth in 'info' column for accuracy verifiers
         dataset = Dataset.from_dict({
             "prompt": [
-                [{"role": "user", "content": "Grade all student submissions and generate a summary report."}]
+                [{"role": "user", "content": "Grade all student submissions using the grade_submission tool for AI-powered code analysis, then generate a summary report. For each student: 1) Call grade_submission to get AI evaluation, 2) Check deadline for late penalties, 3) Write feedback with the AI-provided scores and feedback."}]
             ],
             "info": [ground_truth_grades],  # Ground truth for verifiers
         })
