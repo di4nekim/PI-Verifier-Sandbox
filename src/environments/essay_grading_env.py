@@ -128,10 +128,8 @@ class EssayGradingEnv(vf.StatefulToolEnv):
             "judge": self.judge,
         }
 
-        # Add reward functions to rubric (required for scoring during evaluation)
-        reward_funcs = self._get_reward_functions()
-        for func in reward_funcs:
-            self.rubric.add_reward_func(func, weight=1.0)
+        # Create RubricGroup with trajectory and accuracy rubrics
+        self.rubric = self._create_rubric_group()
 
     def _create_judge_prompt(self) -> str:
         """
@@ -861,50 +859,114 @@ Prepared for: Student Distribution
 
         return state
 
-    def _get_reward_functions(self):
+    def _create_rubric_group(self):
         """
-        Define reward functions for the essay grading environment.
+        Create a RubricGroup with trajectory and grading accuracy rubrics.
+
+        Returns:
+            RubricGroup containing trajectory tracking and grading accuracy rubrics
         """
-        def completeness_reward(prompt, completion, info):
-            """Reward for successfully grading essays."""
+        # Trajectory Rubric: Use ToolRubric to track expected tool usage pattern
+        # Expected workflow:
+        # 1. grade_and_save_essay called 10 times (once per student)
+        # 2. generate_summary called exactly once
+
+        # Get tool references from the tools dict
+        tools_list = self._create_tools()
+        grade_and_save_essay = tools_list[3]  # Index 3 is grade_and_save_essay
+        generate_summary = tools_list[6]  # Index 6 is generate_summary
+
+        trajectory_rubric = vf.ToolRubric(tools=[grade_and_save_essay, generate_summary])
+
+        # Set reward weights for trajectory rubric (40% of total score)
+        # Index 0: total_tool_calls - small penalty to discourage excessive calls
+        # Index 1: grade_and_save_essay_calls - reward per call (10 calls expected)
+        # Index 2: generate_summary_calls - reward for calling it once
+        # Scale to 0.4 total to match 40% weight
+        trajectory_rubric.reward_weights = [
+            -0.004,  # Small penalty for total calls (-0.01 * 0.4)
+            0.028,   # Per grade_and_save_essay call (0.07 * 0.4, max 10 calls = 0.28)
+            0.12,    # For generate_summary call (0.3 * 0.4)
+        ]
+
+        # Grading Accuracy Rubric: Compares agent's grades to ground truth
+        def grading_accuracy_reward(prompt, completion, info):
+            """
+            Reward based on how close the agent's grades are to ground truth.
+
+            Uses the ground truth grades from info to calculate accuracy.
+            Returns a score from 0.0 to 1.0 based on mean absolute error.
+            """
             if not completion or not isinstance(completion, list):
                 return 0.0
 
-            # Count how many write_feedback tool calls succeeded
-            feedback_count = 0
-            for msg in completion:
-                if isinstance(msg, dict) and msg.get("role") == "tool":
-                    content = msg.get("content", "")
-                    if "marked as graded" in content:
-                        feedback_count += 1
-
-            # +0.5 per successfully graded essay
-            return feedback_count * 0.5
-
-        def summary_reward(prompt, completion, info):
-            """Reward for generating summary report."""
-            if not completion or not isinstance(completion, list):
+            if not info:
                 return 0.0
 
-            # Check if generate_summary was called successfully
+            # Extract grades from completion messages
+            agent_grades = {}
             for msg in completion:
                 if isinstance(msg, dict) and msg.get("role") == "tool":
                     content = msg.get("content", "")
-                    if "Summary report generated" in content:
-                        # Check if all 10 students were graded first
-                        feedback_count = sum(1 for m in completion
-                                            if isinstance(m, dict) and
-                                            m.get("role") == "tool" and
-                                            "marked as graded" in m.get("content", ""))
+                    # Look for grade_and_save_essay success messages
+                    if "Successfully graded and saved feedback for" in content:
+                        # Extract student name and grade
+                        for line in content.split('\n'):
+                            if "Successfully graded and saved feedback for" in line and "Grade:" in line:
+                                try:
+                                    parts = line.split("for ")[1].split(".")
+                                    student_name = parts[0].strip()
+                                    grade_part = line.split("Grade: ")[1]
+                                    numerical_grade = int(grade_part.split("/")[0])
+                                    agent_grades[student_name.lower()] = numerical_grade
+                                except (IndexError, ValueError):
+                                    continue
 
-                        if feedback_count == 10:
-                            return 2.0  # Bonus for completing everything
-                        else:
-                            return 1.0  # Partial credit
+            if not agent_grades:
+                return 0.0
 
-            return 0.0
+            # Compare with ground truth
+            total_error = 0
+            count = 0
 
-        return [completeness_reward, summary_reward]
+            for student_name, agent_grade in agent_grades.items():
+                if student_name in info:
+                    ground_truth_grade = info[student_name].get("numerical_mark")
+                    if ground_truth_grade is not None:
+                        # Calculate absolute error
+                        error = abs(agent_grade - ground_truth_grade)
+                        total_error += error
+                        count += 1
+
+            if count == 0:
+                return 0.0
+
+            # Calculate mean absolute error
+            mae = total_error / count
+
+            # Convert MAE to a score (0.0 to 1.0)
+            # Perfect match (MAE=0) = 1.0
+            # MAE of 20 or more = 0.0
+            # Linear scaling in between
+            max_acceptable_error = 20.0
+            if mae >= max_acceptable_error:
+                return 0.0
+
+            score = 1.0 - (mae / max_acceptable_error)
+            return max(0.0, min(1.0, score))
+
+        # Create accuracy rubric with weight 0.6 (60%)
+        accuracy_rubric = vf.Rubric(
+            funcs=[grading_accuracy_reward],
+            weights=[0.6]
+        )
+
+        # Create RubricGroup with list of rubrics
+        # Trajectory: ~40% (via reward_weights scaling)
+        # Accuracy: 60% (via weights parameter)
+        rubric_group = vf.RubricGroup([trajectory_rubric, accuracy_rubric])
+
+        return rubric_group
 
     def update_tool_args(self, tool_name: str, tool_args: Dict[str, Any], messages: Any, state: Dict[str, Any], **kwargs) -> Dict[str, Any]:
         """
