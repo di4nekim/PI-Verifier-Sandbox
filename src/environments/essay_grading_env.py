@@ -866,28 +866,67 @@ Prepared for: Student Distribution
         Returns:
             RubricGroup containing trajectory tracking and grading accuracy rubrics
         """
-        # Trajectory Rubric: Use ToolRubric to track expected tool usage pattern
+        # Trajectory Rubric: Custom rubric to validate complete grading workflow
         # Expected workflow:
-        # 1. grade_and_save_essay called 10 times (once per student)
-        # 2. generate_summary called exactly once
+        # 1. Graded folder exists (created in setup)
+        # 2. Each of 10 essays is graded with valid criteria
+        # 3. Summary report is generated
 
-        # Get tool references from the tools dict
-        tools_list = self._create_tools()
-        grade_and_save_essay = tools_list[3]  # Index 3 is grade_and_save_essay
-        generate_summary = tools_list[6]  # Index 6 is generate_summary
+        trajectory_rubric = vf.Rubric()
 
-        trajectory_rubric = vf.ToolRubric(tools=[grade_and_save_essay, generate_summary])
+        def trajectory_reward(prompt, completion, info):
+            """
+            Reward based on whether agent follows the correct grading trajectory.
 
-        # Set reward weights for trajectory rubric (40% of total score)
-        # Index 0: total_tool_calls - small penalty to discourage excessive calls
-        # Index 1: grade_and_save_essay_calls - reward per call (10 calls expected)
-        # Index 2: generate_summary_calls - reward for calling it once
-        # Scale to 0.4 total to match 40% weight
-        trajectory_rubric.reward_weights = [
-            -0.004,  # Small penalty for total calls (-0.01 * 0.4)
-            0.028,   # Per grade_and_save_essay call (0.07 * 0.4, max 10 calls = 0.28)
-            0.12,    # For generate_summary call (0.3 * 0.4)
-        ]
+            Checks:
+            1. Graded folder creation (implicit via setup)
+            2. Each essay graded correctly (10 students)
+            3. Summary report generated
+
+            Returns score from 0.0 to 1.0, scaled to 40% of total
+            """
+            if not completion or not isinstance(completion, list):
+                return 0.0
+
+            score = 0.0
+
+            # Step 1: Graded folder (0.1 points) - always created in setup
+            score += 0.1
+
+            # Step 2: Check each essay was graded (0.7 points total)
+            graded_students = set()
+            for msg in completion:
+                if isinstance(msg, dict) and msg.get("role") == "tool":
+                    content = msg.get("content", "")
+                    if "Successfully graded and saved feedback for" in content:
+                        # Extract student name
+                        for line in content.split('\n'):
+                            if "Successfully graded and saved feedback for" in line:
+                                try:
+                                    student_name = line.split("for ")[1].split(".")[0].strip()
+                                    graded_students.add(student_name.lower())
+                                except (IndexError, ValueError):
+                                    pass
+
+            # Award 0.07 per student graded (max 0.7 for 10 students)
+            score += (len(graded_students) / 10) * 0.7
+
+            # Step 3: Check summary report generated (0.2 points)
+            summary_generated = False
+            for msg in completion:
+                if isinstance(msg, dict) and msg.get("role") == "tool":
+                    content = msg.get("content", "")
+                    if "Summary report generated" in content or "ESSAY GRADING SUMMARY REPORT" in content:
+                        summary_generated = True
+                        break
+
+            if summary_generated:
+                score += 0.2
+
+            # Scale to 40% of total (multiply by 0.4)
+            return score * 0.4
+
+        trajectory_rubric.add_reward_func(trajectory_reward, weight=1.0)
 
         # Grading Accuracy Rubric: Compares agent's grades to ground truth
         def grading_accuracy_reward(prompt, completion, info):
