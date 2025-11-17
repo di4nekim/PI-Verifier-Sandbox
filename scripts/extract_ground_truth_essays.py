@@ -108,8 +108,17 @@ def main():
     for rubric_file in sorted(rubrics_dir.glob("*.txt")):
         # Extract student name from filename
         # Format: "Name's Graded Essay.txt" or "Name's Graded Work.txt"
+        # Note: Files may use curly apostrophe (') or straight apostrophe (')
         filename = rubric_file.stem
-        student_name = filename.split("'s Graded")[0].strip()
+
+        # Use regex to extract name before any variant of "'s Graded"
+        # This handles both straight (') and curly (', U+2019) apostrophes
+        match = re.match(r"^(.+?)[\u2019']s\s+Graded", filename)
+        if match:
+            student_name = match.group(1).strip()
+        else:
+            # Fallback: use the whole filename
+            student_name = filename
 
         print(f"Processing {student_name}...")
 
@@ -117,6 +126,7 @@ def main():
             content = f.read()
 
         student_data = parse_graded_essay(content, student_name)
+        # Use just the student name (lowercase) as the key, not the full filename
         ground_truth[student_name.lower()] = student_data
 
     # Write to JSON file
