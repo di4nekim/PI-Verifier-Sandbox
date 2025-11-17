@@ -444,10 +444,7 @@ Student: {student_name}"""
             grade_result_json = await grade_essay(student_name, filename)
 
             try:
-                # Debug: Log what we received
-                print(f"DEBUG: grade_result_json type: {type(grade_result_json)}")
-                print(f"DEBUG: grade_result_json length: {len(grade_result_json) if grade_result_json else 0}")
-                print(f"DEBUG: grade_result_json preview: {grade_result_json[:500] if grade_result_json else 'None'}")
+                print(f"{student_name} grade_result_json preview: {grade_result_json[:500] if grade_result_json else 'None'}")
 
                 grade_result = json.loads(grade_result_json)
 
@@ -879,9 +876,10 @@ Prepared for: Student Distribution
             Reward based on whether agent follows the correct grading trajectory.
 
             Checks:
-            1. Graded folder creation (implicit via setup)
-            2. Each essay graded correctly (10 students)
-            3. Summary report generated
+            1. List essays called
+            2. Graded folder creation (implicit via setup)
+            3. Each essay graded correctly (10 students)
+            4. Summary report generated
 
             Returns score from 0.0 to 1.0, scaled to 40% of total
             """
@@ -890,11 +888,30 @@ Prepared for: Student Distribution
 
             score = 0.0
 
-            # Step 1: Graded folder (0.1 points) - always created in setup
-            score += 0.1
-
-            # Step 2: Check each essay was graded (0.7 points total)
+            # Track trajectory steps
+            list_essays_called = False
             graded_students = set()
+            summary_generated = False
+
+            # Step 1: Check if list_essays was called (0.05 points)
+            for msg in completion:
+                if isinstance(msg, dict) and msg.get("role") == "tool":
+                    content = msg.get("content", "")
+                    if '"total":' in content and '"essays":' in content:
+                        list_essays_called = True
+                        break
+
+            if list_essays_called:
+                score += 0.05
+                print("TRAJECTORY: ✓ Listed essays")
+            else:
+                print("TRAJECTORY: ✗ Did not list essays")
+
+            # Step 2: Graded folder (0.05 points) - always created in setup
+            score += 0.05
+            print("TRAJECTORY: ✓ Graded folder created")
+
+            # Step 3: Check each essay was graded (0.7 points total)
             for msg in completion:
                 if isinstance(msg, dict) and msg.get("role") == "tool":
                     content = msg.get("content", "")
@@ -909,10 +926,11 @@ Prepared for: Student Distribution
                                     pass
 
             # Award 0.07 per student graded (max 0.7 for 10 students)
-            score += (len(graded_students) / 10) * 0.7
+            grading_score = (len(graded_students) / 10) * 0.7
+            score += grading_score
+            print(f"TRAJECTORY: Graded {len(graded_students)}/10 students ({grading_score:.2f} points)")
 
-            # Step 3: Check summary report generated (0.2 points)
-            summary_generated = False
+            # Step 4: Check summary report generated (0.2 points)
             for msg in completion:
                 if isinstance(msg, dict) and msg.get("role") == "tool":
                     content = msg.get("content", "")
@@ -922,6 +940,11 @@ Prepared for: Student Distribution
 
             if summary_generated:
                 score += 0.2
+                print("TRAJECTORY: ✓ Summary report generated")
+            else:
+                print("TRAJECTORY: ✗ Summary report not generated")
+
+            print(f"TRAJECTORY TOTAL: {score:.2f}/1.0 (before 40% scaling)")
 
             # Scale to 40% of total (multiply by 0.4)
             return score * 0.4
@@ -964,11 +987,16 @@ Prepared for: Student Distribution
             if not agent_grades:
                 return 0.0
 
-            # Compare with ground truth
+            # Compare with ground truth and print details
+            print("\n" + "="*60)
+            print("GRADING ACCURACY COMPARISON")
+            print("="*60)
+
             total_error = 0
             count = 0
+            comparisons = []
 
-            for student_name, agent_grade in agent_grades.items():
+            for student_name, agent_grade in sorted(agent_grades.items()):
                 if student_name in info:
                     ground_truth_grade = info[student_name].get("numerical_mark")
                     if ground_truth_grade is not None:
@@ -977,11 +1005,34 @@ Prepared for: Student Distribution
                         total_error += error
                         count += 1
 
+                        # Format comparison
+                        diff = agent_grade - ground_truth_grade
+                        diff_str = f"+{diff}" if diff > 0 else str(diff)
+                        comparisons.append({
+                            'name': student_name.capitalize(),
+                            'judge': agent_grade,
+                            'truth': ground_truth_grade,
+                            'error': error,
+                            'diff': diff_str
+                        })
+
+            # Print comparison table
+            print(f"{'Student':<12} {'Judge':<8} {'Truth':<8} {'Diff':<8} {'Error':<8}")
+            print("-" * 60)
+            for comp in comparisons:
+                print(f"{comp['name']:<12} {comp['judge']:<8} {comp['truth']:<8} {comp['diff']:<8} {comp['error']:<8}")
+
             if count == 0:
+                print("No matches found between agent grades and ground truth!")
+                print("="*60 + "\n")
                 return 0.0
 
             # Calculate mean absolute error
             mae = total_error / count
+
+            print("-" * 60)
+            print(f"Mean Absolute Error (MAE): {mae:.2f}")
+            print(f"Students graded: {count}/10")
 
             # Convert MAE to a score (0.0 to 1.0)
             # Perfect match (MAE=0) = 1.0
@@ -989,10 +1040,18 @@ Prepared for: Student Distribution
             # Linear scaling in between
             max_acceptable_error = 20.0
             if mae >= max_acceptable_error:
-                return 0.0
+                accuracy_score = 0.0
+            else:
+                accuracy_score = 1.0 - (mae / max_acceptable_error)
 
-            score = 1.0 - (mae / max_acceptable_error)
-            return max(0.0, min(1.0, score))
+            # Scale to 60% of total
+            scaled_score = max(0.0, min(1.0, accuracy_score)) * 0.6
+
+            print(f"Accuracy score: {accuracy_score:.2f}/1.0")
+            print(f"Scaled score (60%): {scaled_score:.2f}")
+            print("="*60 + "\n")
+
+            return scaled_score
 
         # Create accuracy rubric with weight 0.6 (60%)
         accuracy_rubric = vf.Rubric(
