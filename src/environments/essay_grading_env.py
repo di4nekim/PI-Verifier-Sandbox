@@ -763,6 +763,41 @@ Prepared for: Student Distribution
             self.state.summary_generated = True
             self.state.current_phase = "completed"
 
+            # Copy all graded files from sandbox to local data/graded/ directory
+            try:
+                # List all files in /workspace/graded/
+                result = await self.sandbox_provider.execute(
+                    self.sandbox_id,
+                    "ls -1 /workspace/graded/*.txt 2>/dev/null || echo ''"
+                )
+
+                if result.strip():
+                    files_to_copy = [line.strip() for line in result.strip().split('\n') if line.strip()]
+
+                    # Copy each file to local directory
+                    for sandbox_file in files_to_copy:
+                        try:
+                            content = await self.sandbox_provider.read_file(
+                                self.sandbox_id,
+                                sandbox_file
+                            )
+
+                            # Extract filename from path
+                            filename = sandbox_file.split('/')[-1]
+                            local_path = self.graded_dir / filename
+
+                            # Write to local filesystem
+                            with open(local_path, 'w', encoding='utf-8') as f:
+                                f.write(content)
+
+                            print(f"INFO: Copied {filename} to {local_path}")
+                        except Exception as e:
+                            print(f"WARNING: Failed to copy {sandbox_file}: {str(e)}")
+                else:
+                    print("WARNING: No graded files found in sandbox to copy")
+            except Exception as e:
+                print(f"WARNING: Error copying graded files to local directory: {str(e)}")
+
             return f"Summary report generated:\n\n{summary}"
 
         # Return all tools
@@ -878,8 +913,44 @@ Prepared for: Student Distribution
         return tool_args
 
     async def cleanup(self):
-        """Clean up sandbox resources."""
+        """Clean up sandbox resources and copy graded files to local directory."""
         if self.sandbox_id:
+            # Copy all graded feedback files from sandbox to local directory
+            try:
+                # List all feedback files in the sandbox
+                result = await self.sandbox_provider.execute(
+                    self.sandbox_id,
+                    "ls -1 /workspace/graded/*.txt 2>/dev/null || echo ''"
+                )
+
+                if result.strip():
+                    graded_files = [line.strip() for line in result.strip().split('\n') if line.strip()]
+
+                    # Copy each file from sandbox to local data/graded/
+                    for graded_file in graded_files:
+                        try:
+                            content = await self.sandbox_provider.read_file(
+                                self.sandbox_id,
+                                graded_file
+                            )
+
+                            # Extract filename from path
+                            filename = graded_file.split('/')[-1]
+                            local_path = self.graded_dir / filename
+
+                            # Write to local filesystem
+                            with open(local_path, 'w', encoding='utf-8') as f:
+                                f.write(content)
+
+                            print(f"Copied {filename} to {local_path}")
+                        except Exception as e:
+                            print(f"Warning: Failed to copy {graded_file}: {str(e)}")
+                else:
+                    print("No graded files found in sandbox to copy")
+            except Exception as e:
+                print(f"Warning: Error copying graded files: {str(e)}")
+
+            # Clean up sandbox
             await self.sandbox_provider.cleanup(self.sandbox_id)
 
 

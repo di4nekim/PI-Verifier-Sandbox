@@ -1,0 +1,20 @@
+ESSAY GRADING SUMMARY REPORT
+Generated: 2025-11-17 14:49:07
+Cohort Size: 10
+
+OVERVIEW OF PERFORMANCE:
+Average Score: 80.90
+Median Score: 82.50
+Highest Score: 90
+Lowest Score: 65
+Mark Range: 65-90
+
+GRADE DISTRIBUTION:
+First Class (70-100):      9 students (90.0%)
+Upper Second (62-69):      1 students (10.0%)
+Lower Second (52-61):      0 students (0.0%)
+Third (42-51):             0 students (0.0%)
+Fail (<42):                0 students (0.0%)
+
+Note: This is an AI-generated summary for the cohort.
+Prepared for: Student Distribution
