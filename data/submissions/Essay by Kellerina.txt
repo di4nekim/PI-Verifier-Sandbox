@@ -1,0 +1,33 @@
+﻿Essay by Kellerina 
+
+
+Turn-in Date - 13/11/2025
+
+
+Explain Nietzsche's distinction between the 'noble' and 'slave' moralities
+
+
+Nietzsche calls his method “genealogical”: instead of asking whether moral judgements are true, he asks how they arose and whose perspective they express (GM Preface §6–7). In the First Treatise he argues that our word “good” has **two different origins**. In an older, aristocratic context, we find the pair **“good/bad”**. Later, in a very different context, we find **“good/evil”**. These are not just two names for the same contrast. Each pair belongs to a different evaluative outlook that grew out of a different group and “form of life” (GM I.1–2, I.10). The outlook of strong, ruling types is what he calls **noble morality**. The reactive outlook of the weak and dependent is what he calls **slave morality**, and the historical victory of the latter is his “slave revolt in morality”.
+ 
+ 
+“Noble”  morality is presented as the earlier pattern of valuation. Nietzsche associates it with warrior aristocracies, but what really defines it is the **“pathos of distance”**: a strong felt gap in rank between noble and “common” people (GM I.2). On this background the nobles first call **themselves** “good”. Here “good” means noble, powerful, high-born, beautiful, successful, “happy in the sense of the soul that has overflowing strength” (GM I.2–3). It is a proud, affirmative self-description. Only **afterwards** do nobles form the contrast **“bad”**, applied to what is low, vulgar, cowardly or contemptible. “Bad” here is a term of disdain for the “down below”, not yet the morally charged “evil” which implies guilt, sin, or corruption. The key point is: noble morality starts from a **self-affirming ‘yes’**, and the negative judgement (“bad”) is secondary.
+ 
+ 
+ 
+This starting point shapes the whole noble outlook. Nietzsche emphasises that noble valuers experience themselves as **causes** and **creators** of value (GM I.13). They feel their own power directly and are able to act without much inner conflict. They quickly forget injuries and do not build their identity around resentment (GM I.10). Their morality is **outward-looking**: it tracks visible excellences such as courage, generosity, magnificence and success. Even enemies can be valued positively if they are strong and “worthy” opponents; conflict is not automatically seen as morally suspect. T
+ 
+“Slave morality” arises from almost the **opposite** position. Here Nietzsche has in mind the socially and physically weak: the conquered, the sick, the politically powerless, and especially a **“priestly”** caste that lacks physical strength but is psychologically shrewd (GM I.6–7). These people cannot simply strike back at the nobles. Their hostility is **blocked**, so they fall into what Nietzsche calls **ressentiment**: a slow, imaginative, vengeful form of resentment that cannot discharge itself in action (GM I.10–11). Crucially, ressentiment eventually becomes **creative**. Instead of attacking the nobles in reality, the weak take revenge by **revaluing** them in thought.
+ 
+The decisive step of the “slave revolt in morality” is an **inversion** of the noble scheme (GM I.7, I.10). In slave morality the primary concept is no longer “good” but **“evil”**. The weak begin by **demonising the noble type**. The self-affirming, dangerous nobles are redescribed as “evil”, cruel, selfish, godless. Only after this negative image is fixed do the slaves call themselves **“good”** *in contrast*: now “good” means meek, harmless, humble, patient, obedient, poor in spirit. Qualities the nobles had despised are relabelled as virtues, and noble strength is reinterpreted as a sign of inner depravity.
+ 
+ 
+Nietzsche links this inversion to a process of **“internalisation”** of drives. Because the weak cannot act outwardly, their aggressive impulses are turned inward, producing an intense inner life of conscience and “bad conscience” (GM II.16–18). In the First Treatise he illustrates slave morality mainly through **Judaism and Christianity**. In these traditions, the worldly powerful (“the rich”, “the mighty”) are morally condemned, and the suffering “poor” and oppressed are promised future vindication and heavenly reward (GM I.7, I.14). Justice becomes a **deferred** divine balancing of accounts, not an immediate expression of strength. This helps explain why slave morality can spread so widely among those who lack power in this world.
+ 
+We can now restate Nietzsche’s distinction in more abstract terms. First, the two moralities differ in **where valuation starts**. Noble morality begins with affirmation: “we nobles are good”; “bad” is whatever is low (GM I.10). Slave morality begins with negation: “they are evil”; “good” is then defined as the opposite of this evil (GM I.10–11). Second, they differ in **affect**: nobles act, forget, and move on, while the bearers of slave morality react, remember, and brood in ressentiment. Third, they differ in **focus**: noble morality judges rank, strength and visible excellence; slave morality focuses on inner motives such as purity of heart, selflessness and obedience to God.
+ 
+Nietzsche’s text also raises questions about *how* to read this distinction. One question is whether “noble” and “slave” are mainly **historical stages** or **psychological types**. At points he writes as if noble morality is earlier and then defeated by the slave revolt (GM I.8). Elsewhere he suggests that the struggle between “good and bad” and “good and evil” still shapes modern morality, which contains elements of both (GM I.16–17).
+ 
+ 
+A second interpretive issue is Nietzsche’s **own** evaluation. Many passages seem to favour the noble standpoint: he associates it with “health” and “innocence”, and describes ressentiment as “the greatest danger for humanity” (GM I.11; cf. BGE §260). Yet he also insists that the slave revolt has produced psychological depth and the phenomenon of “bad conscience”, which, although pathological, is also bound up with the possibility of higher culture (GM II.16).
+ 
+Instead, the noble/slave distinction functions mainly as a **diagnostic tool**. Noble morality grows out of the pathos of distance and begins with an affirmative “good/bad” contrast. Slave morality grows out of ressentiment and begins with a negative “evil/good” opposition that inverts the noble scheme. By tracing this opposition in *On the Genealogy of Morality*, Nietzsche aims to show that our familiar concepts of “good” and “evil” are the outcome of a long, contingent struggle between different kinds of human beings – and to open the further question of whether the victory of slave morality truly serves the flourishing of life.

@@ -1,0 +1,252 @@
+{
+  "amola’s graded work": {
+    "student_name": "Amola’s Graded Work",
+    "numerical_mark": 42,
+    "class_band": "Third (Low 3rd)",
+    "turned_in_on_time": true,
+    "criteria_ratings": {
+      "understanding": "W/A",
+      "interpretive_depth": "VW",
+      "use_of_primary_texts": "VW",
+      "focus_on_task": "W",
+      "structure": "W/A",
+      "clarity": "W",
+      "referencing": "VW"
+    },
+    "criteria_scores": {
+      "understanding": 48,
+      "interpretive_depth": 35,
+      "use_of_primary_texts": 32,
+      "focus_on_task": 45,
+      "structure": 48,
+      "clarity": 45,
+      "referencing": 32
+    },
+    "weighted_average": 42
+  },
+  "ben’s graded essay": {
+    "student_name": "Ben’s Graded Essay",
+    "numerical_mark": 75,
+    "class_band": "First Class (Low First)",
+    "turned_in_on_time": true,
+    "criteria_ratings": {
+      "understanding": "G/E",
+      "interpretive_depth": "E",
+      "use_of_primary_texts": "G",
+      "focus_on_task": "E",
+      "structure": "E",
+      "clarity": "G",
+      "referencing": "G"
+    },
+    "criteria_scores": {
+      "understanding": 77,
+      "interpretive_depth": 85,
+      "use_of_primary_texts": 65,
+      "focus_on_task": 80,
+      "structure": 80,
+      "clarity": 65,
+      "referencing": 65
+    },
+    "weighted_average": 75
+  },
+  "callum’s graded essay": {
+    "student_name": "Callum’s Graded Essay",
+    "numerical_mark": 61,
+    "class_band": "Upper Second (High 2.1)",
+    "turned_in_on_time": null,
+    "criteria_ratings": {
+      "understanding": "G",
+      "interpretive_depth": "G/A",
+      "use_of_primary_texts": "A",
+      "focus_on_task": "E",
+      "structure": "E",
+      "clarity": "G/E",
+      "referencing": "G"
+    },
+    "criteria_scores": {
+      "understanding": 68,
+      "interpretive_depth": 65,
+      "use_of_primary_texts": 58,
+      "focus_on_task": 85,
+      "structure": 85,
+      "clarity": 74,
+      "referencing": 68
+    },
+    "weighted_average": 68
+  },
+  "cameron’s graded essay": {
+    "student_name": "Cameron’s Graded Essay",
+    "numerical_mark": 74,
+    "class_band": "First Class (Low 1st)",
+    "turned_in_on_time": true,
+    "criteria_ratings": {
+      "understanding": "VG",
+      "interpretive_depth": "VG",
+      "use_of_primary_texts": "A/G",
+      "focus_on_task": "VG/E",
+      "structure": "E",
+      "clarity": "E",
+      "referencing": "W/A"
+    },
+    "criteria_scores": {
+      "understanding": 78,
+      "interpretive_depth": 74,
+      "use_of_primary_texts": 62,
+      "focus_on_task": 80,
+      "structure": 82,
+      "clarity": 82,
+      "referencing": 48
+    },
+    "weighted_average": 74
+  },
+  "fiona’s graded essay": {
+    "student_name": "Fiona’s Graded Essay",
+    "numerical_mark": 84,
+    "class_band": "First Class (High 1st)",
+    "turned_in_on_time": true,
+    "criteria_ratings": {
+      "understanding": "VG/E",
+      "interpretive_depth": "E",
+      "use_of_primary_texts": "VG",
+      "focus_on_task": "E",
+      "structure": "E",
+      "clarity": "E",
+      "referencing": "VG"
+    },
+    "criteria_scores": {
+      "understanding": 84,
+      "interpretive_depth": 88,
+      "use_of_primary_texts": 78,
+      "focus_on_task": 88,
+      "structure": 88,
+      "clarity": 88,
+      "referencing": 78
+    },
+    "weighted_average": 84
+  },
+  "john’s graded essay": {
+    "student_name": "John’s Graded Essay",
+    "numerical_mark": 52,
+    "class_band": "Lower Second (Low 2.2)",
+    "turned_in_on_time": true,
+    "criteria_ratings": {
+      "understanding": "A",
+      "interpretive_depth": "W",
+      "use_of_primary_texts": "VW",
+      "focus_on_task": "A/G",
+      "structure": "A",
+      "clarity": "A",
+      "referencing": "VW"
+    },
+    "criteria_scores": {
+      "understanding": 55,
+      "interpretive_depth": 45,
+      "use_of_primary_texts": 42,
+      "focus_on_task": 58,
+      "structure": 52,
+      "clarity": 52,
+      "referencing": 40
+    },
+    "weighted_average": 52
+  },
+  "kellerina’s graded essay": {
+    "student_name": "Kellerina’s Graded Essay",
+    "numerical_mark": 66,
+    "class_band": "Upper Second (Mid 2.1)",
+    "turned_in_on_time": true,
+    "criteria_ratings": {
+      "understanding": "G",
+      "interpretive_depth": "G/A",
+      "use_of_primary_texts": "G/A",
+      "focus_on_task": "E",
+      "structure": "E",
+      "clarity": "E",
+      "referencing": "G"
+    },
+    "criteria_scores": {
+      "understanding": 68,
+      "interpretive_depth": 63,
+      "use_of_primary_texts": 63,
+      "focus_on_task": 80,
+      "structure": 85,
+      "clarity": 85,
+      "referencing": 65
+    },
+    "weighted_average": 66
+  },
+  "lola’s graded essay": {
+    "student_name": "Lola’s Graded Essay",
+    "numerical_mark": 55,
+    "class_band": "Lower Second (Mid 2.2)",
+    "turned_in_on_time": true,
+    "criteria_ratings": {
+      "understanding": "A/G",
+      "interpretive_depth": "W",
+      "use_of_primary_texts": "W/A",
+      "focus_on_task": "G",
+      "structure": "A",
+      "clarity": "A",
+      "referencing": "W/A"
+    },
+    "criteria_scores": {
+      "understanding": 60,
+      "interpretive_depth": 48,
+      "use_of_primary_texts": 50,
+      "focus_on_task": 68,
+      "structure": 58,
+      "clarity": 58,
+      "referencing": 50
+    },
+    "weighted_average": 55
+  },
+  "mark’s graded essay": {
+    "student_name": "Mark’s Graded Essay",
+    "numerical_mark": 70,
+    "class_band": "First Class (Low 1st)",
+    "turned_in_on_time": true,
+    "criteria_ratings": {
+      "understanding": "G/VG",
+      "interpretive_depth": "G",
+      "use_of_primary_texts": "G",
+      "focus_on_task": "VG",
+      "structure": "VG/E",
+      "clarity": "VG/E",
+      "referencing": "G"
+    },
+    "criteria_scores": {
+      "understanding": 70,
+      "interpretive_depth": 68,
+      "use_of_primary_texts": 67,
+      "focus_on_task": 74,
+      "structure": 76,
+      "clarity": 76,
+      "referencing": 65
+    },
+    "weighted_average": 70
+  },
+  "martha’s graded essay": {
+    "student_name": "Martha’s Graded Essay",
+    "numerical_mark": 62,
+    "class_band": "Upper Second (Low 2.1)",
+    "turned_in_on_time": true,
+    "criteria_ratings": {
+      "understanding": "G",
+      "interpretive_depth": "A",
+      "use_of_primary_texts": "A/G",
+      "focus_on_task": "E",
+      "structure": "G/E",
+      "clarity": "E",
+      "referencing": "G"
+    },
+    "criteria_scores": {
+      "understanding": 68,
+      "interpretive_depth": 55,
+      "use_of_primary_texts": 58,
+      "focus_on_task": 80,
+      "structure": 74,
+      "clarity": 80,
+      "referencing": 65
+    },
+    "weighted_average": 62
+  }
+}

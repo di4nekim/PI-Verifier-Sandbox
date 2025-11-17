@@ -1,0 +1,57 @@
+﻿Callum’s Graded Essay
+
+
+1. Administrative details
+Student name: Callum
+Module: PH334 - Nietzsche Module
+Turned-in by 14/11/2025 - N
+2. Overall result
+Numerical mark: 61/100 (non-penalised score is 68/100)
+Class band: Upper Second (High 2.1)
+3. Assignment-specific criteria
+A. Understanding of Nietzsche's position (Weight: 20%)
+ Rating: G (Good)
+Brief notes: Strong grasp of core concepts: self-affirmation vs reaction, pathos of distance, ressentiment, value inversion. Correctly identifies genealogical method. Accurate on both moralities' mechanisms and historical examples.
+B. Interpretive depth and handling of ambiguity (Weight: 25%)
+ Rating: G/A (Between Good and Adequate)
+Brief notes: Paragraph 7 addresses interpretive questions, presenting the "tempting reading" of competing moral systems vs. reading them as "ideal types." Notes mixture in real cultures/individuals. However, doesn't fully develop these competing interpretations or strongly argue for one position. Shows awareness of interpretive issues but stops short of the brief's requirement to "make a case for one" interpretation.
+C. Use of primary texts (Weight: 20%)
+ Rating: A (Adequate)
+Brief notes: Appropriate passages cited (GM I.2, I.7, I.10-11, BGE 260, 201) but only one direct quotation. Heavy reliance on paraphrase. No close textual analysis. Citations support points but don't demonstrate deep textual engagement.
+D. Focus on interpretive task (vs evaluation) (Weight: 10%)
+ Rating: E (Excellent)
+Brief notes: Maintains interpretive stance throughout. No personal evaluation. Appropriately frames the genealogical project as exposing contingency rather than endorsing positions.
+E. Structure and organisation (Weight: 10%)
+ Rating: E (Excellent)
+Brief notes: Excellent organization: clear introduction with roadmap, systematic treatment of each morality, discussion of inversion, interpretive reflection, strong conclusion. Logical flow and clear transitions.
+F. Clarity of writing and presentation (Weight: 10%)
+ Rating: G/E (Between Good and Excellent)
+Brief notes: Very clear, sophisticated prose. Technical terms well-handled ("ressentiment," "pathos of distance"). Some excellent formulations ("first-moving," "translate morality back"). Minor room for improvement in precision.
+G. Referencing and academic practice (Weight: 5%)
+ Rating: G (Good)
+Brief notes: Consistent citation format. Clear abbreviations (GM, BGE) established upfront. Appropriate academic style.
+4. Qualitative feedback
+4.1 Strengths
+* Strong structural organization (Criterion E): Your essay has excellent architecture with clear signposting ("I will first... then explain... finally say").
+* Good conceptual understanding (Criterion A): You accurately explain both moralities and their relationship, showing solid grasp of Nietzsche's genealogical project.
+* Interpretive awareness (Criterion B): Unlike pure summary, you recognize interpretive questions about how to understand the distinction (paragraph 7).
+* Sophisticated writing (Criterion F): Clear, elegant prose that communicates complex ideas accessibly.
+4.2 Areas for development
+* Insufficient interpretive depth (Criterion B): While you note different possible readings (competing systems vs. ideal types), you don't develop these interpretations sufficiently or argue strongly for one. The brief requires "making a case for one" interpretation with evidence.
+* Limited textual engagement (Criterion C): Only one direct quotation weakens your interpretive authority. You need to analyze Nietzsche's specific language to support interpretive claims.
+* Interpretive gesture rather than argument: Your interpretive paragraph raises good points but reads more as suggestions than sustained argument.
+4.3 Priorities for your next essay
+1. Develop sustained interpretive argument - Don't just mention possible readings; present them fully, weigh evidence, and defend your interpretation across multiple paragraphs.
+2. Quote and analyze extensively - Use at least 5-6 direct quotations and analyze specific words/phrases to support your interpretive position.
+3. Engage with scholarly debates - Research how different commentators interpret key concepts and position your reading in relation to theirs.
+Calculation Notes:
+* Criterion A (20%): 68 (G)
+* Criterion B (25%): 65 (G/A)
+* Criterion C (20%): 58 (A)
+* Criterion D (10%): 85 (E)
+* Criterion E (10%): 85 (E)
+* Criterion F (10%): 74 (G/E)
+* Criterion G (5%): 68 (G)
+Weighted average: 68/100 (High 2.1)
+10% Penalty for 1 Day late submission: 7 points
+Final Score - 61/100

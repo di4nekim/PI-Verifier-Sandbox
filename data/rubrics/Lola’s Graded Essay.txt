@@ -1,0 +1,58 @@
+﻿Lola’s Graded Essay
+
+
+Essay Evaluation Using the Marking Scheme
+1. Administrative details
+Student name: Lola
+Module: PH334 - Nietzsche Module
+
+Turned in-by 14/11/2025 - Y
+2. Overall result
+Numerical mark: 55/100
+Class band: Lower Second (Mid 2.2)
+3. Assignment-specific criteria
+A. Understanding of Nietzsche's position (Weight: 20%)
+ Rating: A/G (Between Adequate and Good)
+Brief notes: Basic understanding is accurate - correctly identifies self-affirmation vs reaction, ressentiment, value inversion. However, lacks nuance and depth. Oversimplifies complex concepts. No discussion of pathos of distance or deeper psychological dimensions.
+B. Interpretive depth and handling of ambiguity (Weight: 25%)
+ Rating: W (Weak)
+Brief notes: Major weakness - No engagement with competing interpretations whatsoever. Presents Nietzsche's view as simple fact. No awareness of textual ambiguities or scholarly debates. Completely fails to meet brief's requirement to "show a good grasp of competing interpretive options." The phrase "mainly try to explain his view in a simple and straightforward way" suggests avoiding interpretive complexity.
+C. Use of primary texts (Weight: 20%)
+ Rating: W/A (Between Weak and Adequate)
+Brief notes: Only ONE brief quotation (GM I.2). Minimal citation. Heavy reliance on general paraphrase. No textual analysis. Insufficient engagement with primary sources for an interpretive essay.
+D. Focus on interpretive task (vs evaluation) (Weight: 10%)
+ Rating: G (Good)
+Brief notes: Maintains focus on explaining rather than evaluating. No inappropriate personal criticism. Stays within interpretive bounds.
+E. Structure and organisation (Weight: 10%)
+ Rating: A (Adequate)
+Brief notes: Clear but basic structure. Logical progression from noble to slave morality. However, lacks sophistication - reads more like a textbook summary than an argumentative essay. Simple introduction and conclusion.
+F. Clarity of writing and presentation (Weight: 10%)
+ Rating: A (Adequate)
+Brief notes: Clear but overly simplistic. The phrase "in a simple and straightforward way" suggests deliberate avoidance of complexity. Some good explanations but lacks academic sophistication. Technical terms inadequately developed (e.g., minimal explanation of ressentiment).
+G. Referencing and academic practice (Weight: 5%)
+ Rating: W/A (Between Weak and Adequate)
+Brief notes: Minimal citations. Only GM referenced, no BGE despite relevance. Basic academic style. Insufficient scholarly apparatus.
+4. Qualitative feedback
+4.1 Strengths
+* Clear communication (Criterion F): Your explanations are accessible and easy to follow.
+* Basic accuracy (Criterion A): You correctly identify the main features of both moralities without major errors.
+* Appropriate focus (Criterion D): You maintain an explanatory stance without inappropriate evaluation.
+* Logical organization (Criterion E): The essay follows a clear structure from noble to slave morality.
+4.2 Areas for development
+* No interpretive engagement (Criterion B): The brief explicitly requires showing "competing interpretive options" and making a case for one. Your essay presents Nietzsche's view as simple fact without acknowledging any interpretive debates or ambiguities.
+* Insufficient textual evidence (Criterion C): One quotation is far below expectations. You need extensive engagement with primary texts to support interpretive claims.
+* Oversimplification (Criterion F): While clarity is good, you've reduced complex philosophical ideas to overly simple terms. The essay reads like an introductory summary rather than university-level analysis.
+* Lack of depth (Criterion A): Missing key concepts like pathos of distance, deeper psychological analysis, and the genealogical method's implications.
+4.3 Priorities for your next essay
+1. Engage with interpretive debates - Research different scholarly readings of Nietzsche's concepts and present competing interpretations before defending your own position.
+2. Quote and analyze primary texts extensively - Use at least 6-8 quotations and analyze Nietzsche's specific language to support your interpretation.
+3. Embrace complexity - Don't shy away from ambiguities and tensions in the texts. University-level work requires grappling with difficulty, not simplifying it away.
+Calculation Notes:
+* Criterion A (20%): 60 (A/G)
+* Criterion B (25%): 48 (W)
+* Criterion C (20%): 50 (W/A)
+* Criterion D (10%): 68 (G)
+* Criterion E (10%): 58 (A)
+* Criterion F (10%): 58 (A)
+* Criterion G (5%): 50 (W/A)
+Weighted average: 55/100 (Mid 2.2)

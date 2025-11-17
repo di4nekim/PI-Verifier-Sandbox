@@ -1,0 +1,49 @@
+﻿John’s Graded Essay
+
+
+1. Administrative details
+Student name: John 
+Module: PH334 - Nietzsche Module 
+Turned in-by 14/11/2025 - Y
+2. Overall result
+Numerical mark: 52/100 Class band: Lower Second (Low 2.2)
+3. Assignment-specific criteria
+A. Understanding of Nietzsche's position (Weight: 20%)
+Rating: A (Adequate) Brief notes: Basic understanding is present and accurate. Correctly identifies self-affirmation vs reaction, ressentiment as resentment, and value inversion. However, lacks depth and nuance. Missing key concepts like pathos of distance, the genealogical method's implications, and deeper psychological dimensions. Oversimplifies complex philosophical ideas.
+B. Interpretive depth and handling of ambiguity (Weight: 25%)
+Rating: W (Weak) Brief notes: Critical weakness - no engagement with interpretive debates or competing readings. Presents Nietzsche's view as straightforward fact ("This essay will explain..."). No acknowledgment of textual ambiguities or scholarly controversies. Completely fails to meet the brief's requirement to "show a good grasp of competing interpretive options."
+C. Use of primary texts (Weight: 20%)
+Rating: VW (Very Weak) Brief notes: No direct quotations whatsoever. Only general reference to "1887 work On the Genealogy of Morality" and "First Essay." No specific section citations. No engagement with Nietzsche's actual language. Completely inadequate textual support for an interpretive essay.
+D. Focus on interpretive task (Weight: 10%)
+Rating: A/G (Between Adequate and Good) Brief notes: Maintains explanatory focus without inappropriate evaluation. However, explanation is more descriptive than interpretive. Stays within bounds but doesn't achieve genuine interpretive depth.
+E. Structure and organisation (Weight: 10%)
+Rating: A (Adequate) Brief notes: Clear but basic five-paragraph structure. Logical progression from noble to slave morality to revolt. However, formulaic and unsophisticated. Simple introduction and conclusion lack academic depth.
+F. Clarity of writing and presentation (Weight: 10%)
+Rating: A (Adequate) Brief notes: Clear and accessible but oversimplified. Reads like an introductory textbook rather than university-level analysis. Technical terms mentioned but not explored (e.g., ressentiment described simply as "deep and poisonous resentment"). Lacks philosophical sophistication.
+G. Referencing and academic practice (Weight: 5%)
+Rating: VW (Very Weak) Brief notes: No proper citations. No bibliography implied. No engagement with secondary literature. Falls far below academic standards for referencing.
+4. Qualitative feedback
+4.1 Strengths
+* Basic accuracy (Criterion A): You correctly identify the main features of both moralities without major factual errors.
+* Clear communication (Criterion F): Your explanations are straightforward and easy to follow.
+* Appropriate focus (Criterion D): You maintain an explanatory stance without wandering into personal evaluation.
+* Logical structure (Criterion E): The essay follows a clear path through the material.
+4.2 Areas for development
+* No interpretive engagement (Criterion B): The brief explicitly requires showing awareness of "competing interpretive options." You present Nietzsche as if his meaning is obvious and uncontested.
+* Absence of textual evidence (Criterion C): Not a single quotation appears in your essay. This is unacceptable for an interpretive essay that requires close engagement with primary texts.
+* Oversimplification (Criterion F): You've reduced complex philosophical concepts to simple definitions, avoiding the nuance required at university level.
+* Missing depth (Criterion A): Key Nietzschean concepts and psychological insights are absent from your analysis.
+4.3 Priorities for your next essay
+1. Use primary texts extensively - Include at least 6-8 direct quotations from Nietzsche and analyze his specific language to support your interpretation.
+2. Engage with interpretive debates - Research different scholarly readings and present competing interpretations before defending your position.
+3. Embrace complexity - Don't simplify difficult ideas. University-level work requires grappling with ambiguity and philosophical depth.
+4. Proper academic referencing - Use appropriate citation format and include all necessary references.
+Calculation Notes:
+* Criterion A (20%): 55 (A)
+* Criterion B (25%): 45 (W)
+* Criterion C (20%): 42 (VW)
+* Criterion D (10%): 58 (A/G)
+* Criterion E (10%): 52 (A)
+* Criterion F (10%): 52 (A)
+* Criterion G (5%): 40 (VW)
+Weighted average: 52/100 (Low 2.2)

@@ -1,0 +1,56 @@
+﻿Martha’s Graded Essay
+
+
+1. Administrative details
+Student name: Martha
+Module: PH334 - Nietzsche Module
+Turned in-by 14/11/2025 - Y
+
+2. Overall result
+Numerical mark: 62/100
+Class band: Upper Second (Low 2.1)
+3. Assignment-specific criteria
+A. Understanding of Nietzsche's position (Weight: 20%)
+ Rating: G (Good)
+Brief notes: Clear, accurate explanation of both moralities. Correctly identifies key concepts: pathos of distance, ressentiment, value inversion. Good grasp of the psychological and historical dimensions. Accurately distinguishes 'bad' from 'evil'. No significant misunderstandings.
+B. Interpretive depth and handling of ambiguity (Weight: 25%)
+ Rating: A (Adequate)
+Brief notes: Critical weakness - No engagement with competing interpretations as required by brief. Presents Nietzsche's position as straightforward without acknowledging interpretive debates. Brief mention of different attitudes toward the moralities (para 11) doesn't address interpretive disputes about the distinction itself. Fails to "show a good grasp of competing interpretive options."
+C. Use of primary texts (Weight: 20%)
+ Rating: A/G (Between Adequate and Good)
+Brief notes: Appropriate passages cited (GM I.2, I.6, I.10-11, etc.) but minimal direct quotation. Most references are parenthetical without engaging with Nietzsche's actual language. No close textual analysis. Relies on paraphrase rather than demonstrating interpretation through textual evidence.
+D. Focus on interpretive task (vs evaluation) (Weight: 10%)
+ Rating: E (Excellent)
+Brief notes: Maintains interpretive focus throughout. No inappropriate personal evaluation. Consistently explains Nietzsche's view rather than critiquing it.
+E. Structure and organisation (Weight: 10%)
+ Rating: G/E (Between Good and Excellent)
+Brief notes: Very clear structure: introduction, noble morality, slave morality, dimensions of contrast, Nietzsche's attitude, conclusion. Logical progression. Well-organized paragraphs. Appropriate length.
+F. Clarity of writing and presentation (Weight: 10%)
+ Rating: E (Excellent)
+Brief notes: Exceptionally clear prose. Technical terms well-explained. Accessible without oversimplifying. No grammatical issues. Excellent communication of complex ideas.
+G. Referencing and academic practice (Weight: 5%)
+ Rating: G (Good)
+Brief notes: Consistent citation format. Appropriate primary text references. Clear attribution of ideas to specific passages.
+4. Qualitative feedback
+4.1 Strengths
+* Exceptionally clear writing (Criterion F): Your prose is lucid and accessible, making complex ideas understandable without oversimplification.
+* Strong structural organization (Criterion E): The essay progresses logically with clear signposting and well-defined sections.
+* Accurate understanding (Criterion A): You demonstrate solid grasp of Nietzsche's core concepts and their relationships.
+* Appropriate interpretive stance (Criterion D): You maintain focus on explaining rather than evaluating throughout.
+4.2 Areas for development
+* Missing interpretive engagement (Criterion B): The brief explicitly requires showing "a good grasp of competing interpretive options and making a case for one of them." Your essay presents Nietzsche's view as settled fact rather than engaging with debates about how to interpret the distinction. For instance, scholars disagree about whether the pathos of distance requires actual social hierarchy or is purely psychological.
+* Insufficient textual analysis (Criterion C): You cite appropriate passages but rarely quote or analyze Nietzsche's actual words. Interpretation requires close engagement with the text, not just paraphrase.
+* Lack of ambiguity acknowledgment (Criterion B): Nietzsche's texts contain tensions and contradictions that need addressing. Your account is too smooth and doesn't grapple with interpretive difficulties.
+4.3 Priorities for your next essay
+1. Engage with interpretive debates - Research and present different scholarly readings of key concepts, then defend your interpretation against alternatives.
+2. Quote and analyze primary texts extensively - Don't just cite passages; quote them and show how your interpretation emerges from Nietzsche's specific language.
+3. Acknowledge textual ambiguities - Identify places where Nietzsche seems contradictory or unclear, and explain how you resolve these tensions.
+Calculation Notes:
+* Criterion A (20%): 68 (G)
+* Criterion B (25%): 55 (A)
+* Criterion C (20%): 58 (A/G)
+* Criterion D (10%): 80 (E)
+* Criterion E (10%): 74 (G/E)
+* Criterion F (10%): 80 (E)
+* Criterion G (5%): 65 (G)
+Weighted average: 62/100 (Low 2.1)
