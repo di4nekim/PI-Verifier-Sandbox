@@ -124,13 +124,81 @@ class GradingEnv(vf.StatefulToolEnv):
         # Store tools as dict for easy lookup
         self._tools_dict = {tool.__name__: tool for tool in tools}
 
+        # Initialize JudgeRubric for LLM-based code evaluation
+        self.judge = vf.JudgeRubric(
+            judge_prompt=self._create_judge_prompt(),
+            judge_model="gpt-4o-mini"  # Can be configured via kwargs if needed
+        )
+
         # Initialize parent with tools
         super().__init__(dataset=dataset, tools=tools, **kwargs)
+
+        # Expose judge to reward functions via class_objects
+        self.class_objects = {
+            "judge": self.judge,
+        }
 
         # Add reward functions to rubric (required for scoring during evaluation)
         reward_funcs = self._get_reward_functions()
         for func in reward_funcs:
             self.rubric.add_reward_func(func, weight=1.0)
+
+    def _create_judge_prompt(self) -> str:
+        """
+        Create the prompt for JudgeRubric to evaluate student code.
+
+        Returns:
+            Detailed grading instructions for the LLM judge
+        """
+        return """You are an expert CS instructor grading student submissions for Assignment 3: String Manipulation Functions.
+
+ASSIGNMENT REQUIREMENTS:
+The student must implement three Python functions:
+1. is_palindrome(s: str) -> bool - Check if string is palindrome (case-insensitive, ignore spaces/punctuation)
+2. count_vowels(s: str) -> int - Count vowels (a,e,i,o,u) case-insensitively
+3. reverse_words(s: str) -> str - Reverse word order in a string
+
+GRADING RUBRIC (100 points total):
+
+CORRECTNESS (60 points):
+- is_palindrome: 20 points
+  * Case insensitivity: 5 pts
+  * Handles spaces/punctuation: 5 pts
+  * Edge cases (empty, single char): 5 pts
+  * Basic functionality: 5 pts
+
+- count_vowels: 20 points
+  * Case insensitive: 5 pts
+  * Counts all vowels: 10 pts
+  * Edge cases: 5 pts
+
+- reverse_words: 20 points
+  * Basic functionality: 10 pts
+  * Handles multiple spaces: 5 pts
+  * Edge cases: 5 pts
+
+CODE QUALITY (25 points):
+- Clear variable names: 5 pts
+- Proper function signatures: 5 pts
+- Efficient implementation: 10 pts
+- No syntax errors: 5 pts
+
+DOCUMENTATION (15 points):
+- Docstrings for each function: 9 pts (3 per function)
+- Clear comments: 6 pts
+
+TASK:
+Analyze the provided student code and return a JSON object with:
+{
+  "raw_score": <integer 0-100>,
+  "correctness_score": <integer 0-60>,
+  "quality_score": <integer 0-25>,
+  "documentation_score": <integer 0-15>,
+  "detailed_feedback": "<detailed explanation of strengths and weaknesses>",
+  "recommended_letter_grade": "<A/B/C/D/F based on final score after late penalty>"
+}
+
+Be thorough, fair, and constructive in your evaluation."""
 
     def _create_tools(self):
         """Create the tools available to the agent."""
@@ -244,6 +312,80 @@ class GradingEnv(vf.StatefulToolEnv):
                 "status": status,
                 "late_penalty": penalty,
             }, indent=2)
+
+        async def grade_submission(student_id: str, filename: str) -> str:
+            """
+            Use AI to grade a student's submission and return structured evaluation.
+
+            This tool uses an LLM judge to analyze the code quality, correctness, and documentation.
+
+            Args:
+                student_id: Student identifier (e.g., "student_001")
+                filename: Name of the submission file (e.g., "student_001_submission.py")
+
+            Returns:
+                JSON string with grading details including scores and feedback
+            """
+            try:
+                # Read the student's code
+                code_content = await self.sandbox_provider.read_file(
+                    self.sandbox_id,
+                    f"/workspace/submissions/{filename}"
+                )
+
+                # Read the rubric for context
+                rubric_content = await self.sandbox_provider.read_file(
+                    self.sandbox_id,
+                    "/workspace/assignment_rubric.txt"
+                )
+
+                # Prepare the evaluation context for the judge
+                evaluation_input = f"""RUBRIC:
+{rubric_content}
+
+STUDENT CODE TO GRADE:
+```python
+{code_content}
+```
+
+Please evaluate this code according to the rubric and return your assessment in the requested JSON format."""
+
+                # Call JudgeRubric to evaluate the code
+                # Note: JudgeRubric expects (prompt, completion, answer, state)
+                # We'll use a simplified approach here
+                state = {}  # Empty state for caching
+                judgment = await self.judge(
+                    prompt="Grade the following student submission:",
+                    completion=evaluation_input,
+                    answer="",  # Not used for grading
+                    state=state
+                )
+
+                # Parse the judgment (should be JSON)
+                try:
+                    grading_result = json.loads(judgment)
+                    return json.dumps({
+                        "student_id": student_id,
+                        "filename": filename,
+                        "grading_complete": True,
+                        **grading_result
+                    }, indent=2)
+                except json.JSONDecodeError:
+                    # If judge doesn't return valid JSON, return raw response
+                    return json.dumps({
+                        "student_id": student_id,
+                        "filename": filename,
+                        "grading_complete": True,
+                        "raw_judgment": judgment,
+                        "error": "Judge did not return valid JSON, returning raw response"
+                    }, indent=2)
+
+            except Exception as e:
+                return json.dumps({
+                    "error": f"Failed to grade submission: {str(e)}",
+                    "student_id": student_id,
+                    "filename": filename
+                }, indent=2)
 
         async def write_feedback(student_id: str, feedback: str, raw_score: int, late_penalty: int, final_score: int, letter_grade: str) -> str:
             """
@@ -388,6 +530,7 @@ F (<60):    {grade_distribution['F']} students
             read_submission,
             read_rubric,
             check_deadline,
+            grade_submission,  # New AI-powered grading tool
             write_feedback,
             generate_summary,
         ]
